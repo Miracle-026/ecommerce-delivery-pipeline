@@ -1,4 +1,4 @@
-.PHONY: lint format test
+.PHONY: lint format test test-integration db-up db-down
 
 lint:
 	uv run ruff check .
@@ -9,4 +9,14 @@ format:
 	uv run ruff format .
 
 test:
-	uv run pytest
+	uv run pytest -m "not integration"
+
+test-integration:
+	uv run pytest -m integration
+
+db-up:
+	docker compose up -d --wait
+
+db-down:
+	docker compose down
+	
