@@ -10,4 +10,4 @@ def is_late(delivered_at: datetime | None, estimated_at: datetime) -> bool | Non
     """
     if delivered_at is None:
         return None
-    return delivered_at.date() > estimated_at.date()
+    return delivered_at.date() >= estimated_at.date()
