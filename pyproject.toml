@@ -5,6 +5,7 @@ description = "Delivery Delay Early-Warning System: scores new Olist orders for 
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "kagglehub>=1.0.4",
     "psycopg[binary]>=3.3.10",
     "python-dotenv>=1.2.4",
 ]
