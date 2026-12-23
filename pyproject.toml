@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Delivery Delay Early-Warning System: scores new Olist orders for late-delivery risk at purchase."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -23,6 +26,7 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["integration: needs a running Postgres (make db-up)"]
 
 [dependency-groups]
 dev = [
