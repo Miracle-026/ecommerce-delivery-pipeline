@@ -19,4 +19,7 @@ db-up:
 
 db-down:
 	docker compose down
+
+download:
+	uv run python -m delay_ews.ingest.download
 	
