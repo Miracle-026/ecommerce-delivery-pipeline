@@ -36,10 +36,13 @@ On three backtests, each trained only on orders delivered before the period bega
 
 It was chosen over XGBoost, which was better in only one of the three periods.
 
+On the final test, run once after every choice was fixed (18,603 orders, June to August 2018):
+late rate 3.6%, PR-AUC 0.104, ROC-AUC 0.73, 11.1% late among the riskiest 10%, lift 3.1.
+
 ## Limits
 - **The percentages drift.** The late rate moves between about 1% and 19% a month. The model
-  predicted 4% when 10% were late, and 14% when 5.5% were. Trust the order of the list more than
-  the exact number.
+  predicted 4% when 10% were late, and 14.9% when 3.6% were (the final test). Trust the order of
+  the list, not the exact number. In a quiet period the 13.3% flag marks far too many orders.
 - **Most late orders are not in the riskiest 10%.** That group held 18% to 31% of them.
 - **Undelivered orders are left out** of training and scoring, because they have no label. The
   model says nothing about lost parcels.

@@ -1,5 +1,5 @@
 .PHONY: lint format test test-integration db-up db-down download tables load replay transform freshness \
-	history backtest calibrate train final-test
+	history backtest calibrate train final-test charts
 
 lint:
 	uv run ruff check .
@@ -64,3 +64,7 @@ train:
 # Score June to August 2018. This ran once and refuses to run again.
 final-test:
 	uv run python -m delay_ews.model.final_test
+
+# Redraw the charts in EVALUATION.md from reports/.
+charts:
+	uv run python -m delay_ews.model.charts

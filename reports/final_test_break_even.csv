@@ -1,0 +1,13 @@
+action,late_cost,threshold,flagged_share,recall,net_value,net_value_if_everyone
+message the customer early,10,0.3333,0.0846,0.2708,-27.6031,-445.8152
+message the customer early,25,0.1333,0.4365,0.753,-116.2716,-364.538
+message the customer early,50,0.0667,0.7067,0.9182,-104.6068,-229.076
+"upgrade shipping, works 25%",10,2.4,0.0,0.0,0.0,-5909.692
+"upgrade shipping, works 25%",25,0.96,0.0,0.0,0.0,-5774.23
+"upgrade shipping, works 25%",50,0.48,0.0219,0.1146,-79.5302,-5548.4599
+"upgrade shipping, works 50%",10,1.2,0.0,0.0,0.0,-5819.384
+"upgrade shipping, works 50%",25,0.48,0.0219,0.1146,-79.5302,-5548.4599
+"upgrade shipping, works 50%",50,0.24,0.1891,0.4792,-701.9298,-5096.9199
+"upgrade shipping, works 100%",10,0.6,0.0067,0.0402,-25.8023,-5638.7679
+"upgrade shipping, works 100%",25,0.24,0.1891,0.4792,-701.9298,-5096.9199
+"upgrade shipping, works 100%",50,0.12,0.4824,0.7932,-1462.1298,-4193.8397
