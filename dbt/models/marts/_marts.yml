@@ -77,3 +77,42 @@ models:
     columns:
       - name: date_day
         data_tests: [unique, not_null]
+
+  - name: ml_features
+    description: >
+      One row per order with items. Holds model inputs only: the label and the time it
+      became known are in fct_orders. Every value was knowable at the moment of purchase.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: promised_days
+        data_tests:
+          - not_null
+          - between:
+              arguments: {low: 0, high: 365}
+      - name: distance_km
+        description: Empty when the customer or every seller has no known postcode point.
+        data_tests:
+          - between: # Brazil is about 4,400 km from end to end
+              arguments: {low: 0, high: 4500}
+      - name: customer_state
+        data_tests: [not_null]
+      - name: seller_state
+        data_tests: [not_null]
+      - name: total_price
+        data_tests: [not_null]
+      - name: total_freight
+        data_tests: [not_null]
+      - name: product_category
+        data_tests: [not_null]
+      - name: seller_prior_orders
+        data_tests: [not_null]
+      - name: seller_prior_late_rate
+        description: >
+          (late + 20 x platform rate) / (orders + 20). Empty only for the first orders ever,
+          before any outcome was known.
+        data_tests:
+          - not_null:
+              config: {where: "seller_prior_orders > 0"}
+          - between:
+              arguments: {low: 0, high: 1}

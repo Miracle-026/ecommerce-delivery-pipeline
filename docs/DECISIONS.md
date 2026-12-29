@@ -54,6 +54,23 @@
 - **Two category names were translated by hand**, because Olist's list leaves them out.
 - **A product weight of 0 g is treated as missing.** Four products have it.
 
+## Model features
+- **Seller history is a running total over a timeline of purchases and outcomes.** An order
+  sees only outcomes that became known before it was bought. Comparing every order with
+  every earlier order gives the same answer, but far more slowly.
+- **An order that never arrived counts as late in its seller's history**, from the day after
+  its estimated date. It has no label, so the model does not train on it.
+- **An order counts only towards the history of its main seller.**
+- **A distance is empty when a postcode has no known point** (490 orders). The model must
+  treat it as unknown, not as 0 km.
+- **72 orders have no seller late rate.** They were bought by 4 October 2016, before any
+  outcome was known, and training starts in 2017.
+- **Five orders from 2016 are a known exception.** They were delivered, then canceled weeks
+  later. We never count them, although a person at the time would have, briefly. This cannot
+  affect orders bought from 2017 on.
+- **The three experimental features are left to Phase 3** (`platform_late_14d`,
+  `state_late_30d`, `seller_open_orders`), because the backtests decide whether to keep them.
+
 ## Differences from the PRD's figures
 
 | Check | PRD | Official files | Cause |
