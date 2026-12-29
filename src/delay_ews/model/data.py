@@ -51,11 +51,18 @@ def load_orders(
         ORDER BY orders.purchased_at, order_id
     """
     cursor = conn.execute(query, (bought_before.to_pydatetime(),))
+    return to_model_input(cursor).astype({"is_late": int})
+
+
+def to_model_input(cursor: psycopg.Cursor) -> pd.DataFrame:
+    """Turn query results into the types that the model was trained on.
+
+    Postgres integers, decimals and true/false all become plain numbers. Empty becomes NaN.
+    Training and daily scoring both use this, so they cannot drift apart.
+    """
     columns = [column.name for column in cursor.description]
-    orders = pd.DataFrame(cursor.fetchall(), columns=columns)
-    # Postgres integers, decimals and true/false all become plain numbers. Empty becomes NaN.
     types = {name: float for name in columns if name in NUMBERS + EXPERIMENTAL}
-    return orders.astype(types | {"is_late": int})
+    return pd.DataFrame(cursor.fetchall(), columns=columns).astype(types)
 
 
 def require_all_outcomes(conn: psycopg.Connection) -> None:

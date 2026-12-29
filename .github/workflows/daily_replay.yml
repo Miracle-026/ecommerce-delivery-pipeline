@@ -46,3 +46,8 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.NEON_PIPELINE_URL }}
         run: uv run --no-dev python -m delay_ews.warehouse build
+      # Runs only if the warehouse passed its tests, so bad features are never scored.
+      - name: Score new orders
+        env:
+          DATABASE_URL: ${{ secrets.NEON_PIPELINE_URL }}
+        run: uv run --no-dev python -m delay_ews.model.score

@@ -155,6 +155,16 @@
 - **Nothing was changed afterwards.** XGBoost did much worse than in the backtests (ROC-AUC 0.47).
   We have not looked into why, because that would mean scoring this period again.
 
+## Scoring, app and monitoring
+- **An order is scored once per model version, and the score never changes.** Monitoring must
+  compare outcomes with what the model said at the time. A new model version adds its own rows.
+- **Only orders bought from 1 June 2018 are scored.** The model was trained on earlier ones, so
+  scores for them would look better than they are.
+- **Scoring picks up every new order that has no score yet**, not just the last day's. A failed
+  day is then repaired by the next run, as in the replay.
+- **`scored_as_of` stores the simulated date.** It shows when a score was made after the fact,
+  for example when several days were loaded in one jump.
+
 ## Differences from the PRD's figures
 
 | Check | PRD | Official files | Cause |
