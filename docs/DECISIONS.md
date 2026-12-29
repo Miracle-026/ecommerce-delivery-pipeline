@@ -54,6 +54,10 @@
 - **`make freshness` warns 26 hours after the last successful run and fails after 50.** That
   is one missed daily run, then two. The daily job does not run it, because it would check
   itself just after succeeding. The app will show the last run in Phase 4.
+- **Each mart is analyzed as soon as it is built.** `analyze` tells Postgres how many rows a table
+  has. Without it, a new database took over four minutes to build `ml_features`, because Postgres
+  guessed that the tables were almost empty and chose a slow way to join them. Now it takes two
+  seconds.
 - **The daily job runs dbt after the replay, in its own step.** If dbt fails, the new raw
   rows stay saved and the next run builds from them.
 - **No dbt packages.** The one extra test we need, a key made of two columns, is six lines.
@@ -74,8 +78,6 @@
 - **Five orders from 2016 are a known exception.** They were delivered, then canceled weeks
   later. We never count them, although a person at the time would have, briefly. This cannot
   affect orders bought from 2017 on.
-- **The three experimental features are left to Phase 3** (`platform_late_14d`,
-  `state_late_30d`, `seller_open_orders`), because the backtests decide whether to keep them.
 
 ## Model
 - **A training row is chosen by its delivery date, not its purchase date.** An order has a label
@@ -97,6 +99,22 @@
   the `late_rate` column is that baseline.
 - **Skewed numbers are logged for logistic regression.** A few very heavy or expensive orders
   would otherwise decide the weights.
+- **Rule for keeping a change: a better mean PR-AUC over the three backtests, and better in at
+  least two of them.** One lucky period is not enough.
+- **Logistic regression ships, because XGBoost failed G2.** Both models were tuned in the same
+  way. XGBoost had the higher PR-AUC in only one of three periods, and by 0.0006 (0.150, 0.274
+  and 0.140, against 0.165, 0.274 and 0.153). The simpler model is also easier to explain and
+  needs no extra package.
+- **`seller_open_orders` joins `ml_features`. The other two experiments do not.** It raised the
+  mean PR-AUC from 0.194 to 0.197 and helped in two of three periods. That is a small gain, kept
+  because the rule says so. Recent late rates for the platform and the state made logistic
+  regression worse. They stay in `int_recent_history`, a view, so the experiment can be repeated.
+- **An open order that will be canceled still counts as open.** Nobody knew that at the time.
+- **No class weights.** They lowered the mean PR-AUC for logistic regression and for XGBoost,
+  and they distort probabilities.
+- **MLflow keeps its history in `mlflow.db` on the laptop.** The results that matter are also
+  written to `reports/`, which is in Git. MLflow and XGBoost are development tools only, so
+  the daily job does not install them.
 
 ## Differences from the PRD's figures
 

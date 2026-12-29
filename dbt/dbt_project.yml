@@ -18,6 +18,9 @@ models:
     marts:
       +schema: marts
       +materialized: table # rebuilt in full each run, so a rerun gives the same rows
+      # Count the new rows at once. Without this, Postgres guessed the sizes wrong and
+      # needed over four minutes, not seconds, to build ml_features in a new database.
+      +post-hook: "analyze {{ this }}"
 
 seeds:
   delay_ews:

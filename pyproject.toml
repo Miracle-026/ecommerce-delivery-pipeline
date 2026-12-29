@@ -37,6 +37,8 @@ markers = ["integration: needs a running Postgres (make db-up)"]
 dev = [
     "ipykernel>=7.4.0",
     "jinja2>=3.1.6",
+    "mlflow>=3.19.0",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
+    "xgboost-cpu>=3.5.0",
 ]
