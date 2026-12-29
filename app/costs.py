@@ -5,8 +5,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from charts import BLUE, INK, ORANGE, show
+from database import read, simulated_today
 from delay_ews.config import MODEL_DIR
 from delay_ews.model.costs import MESSAGE, Action
+from delay_ews.model.score import load_model
+
+LIVE = "Live, since June 2018"
 
 
 @st.cache_data
@@ -30,6 +34,8 @@ def result(scores: pd.DataFrame, action: Action, late_cost: float) -> dict:
         "everyone": per_thousand * action.value(late, orders, late_cost),
     }
 
+
+simulated_today()  # stops here with a message if the database is still empty
 
 st.title("When is acting on a risky order worth it?")
 st.warning(
@@ -62,8 +68,27 @@ else:
         f"{cost:g} / ({works}% x {late_cost})."
     )
 
-periods = backtest_scores().groupby("period", sort=False)
-table = pd.DataFrame({name: result(rows, action, late_cost) for name, rows in periods}).T
+periods = dict(list(backtest_scores().groupby("period", sort=False)))
+# Only weeks whose outcomes are nearly all known. Late orders arrive last, so newer weeks would
+# look as if acting never helped.
+live = read(
+    """
+    SELECT predictions.probability, 1 AS orders, orders.is_late::int AS late
+    FROM marts.order_risk_predictions AS predictions
+    JOIN marts.fct_orders AS orders USING (order_id)
+    JOIN marts.risk_by_week AS weeks
+        ON weeks.week_start = date_trunc('week', orders.purchased_at)
+        AND weeks.model_version = predictions.model_version
+    WHERE predictions.model_version = %(version)s
+        AND weeks.is_settled
+        AND orders.is_late IS NOT NULL
+        AND orders.order_status NOT IN ('canceled', 'unavailable')
+    """,
+    version=load_model()[1]["version"],
+)
+if len(live):
+    periods[LIVE] = live
+table = pd.DataFrame({name: result(rows, action, late_cost) for name, rows in periods.items()}).T
 
 st.subheader("Net value per 1,000 orders")
 figure = go.Figure(
@@ -108,6 +133,6 @@ st.write(
 )
 st.caption(
     "Net value = share avoided x late cost x late orders flagged - action cost x all orders "
-    "flagged. All three periods are backtests: the model was trained only on orders delivered "
-    "before each one."
+    "flagged. The first three periods are backtests: the model was trained only on orders "
+    "delivered before each one. The live period appears once a week's outcomes are known."
 )

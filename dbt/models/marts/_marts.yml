@@ -121,3 +121,16 @@ models:
           - between:
               arguments: {low: 0, high: 10000} # below 0 would mean an order closed twice
           - not_null
+
+  - name: risk_by_week
+    description: >
+      One row per purchase week and model version. Compares the risk scores with what happened.
+      Use only rows where is_settled is true to judge the model.
+    data_tests:
+      - unique_together:
+          arguments: {columns: [week_start, model_version]}
+    columns:
+      - name: actual_late_rate
+        description: Late among delivered orders, the same definition as in EVALUATION.md.
+      - name: overdue_orders
+        description: Past the promised date and not delivered. They have no label yet.
