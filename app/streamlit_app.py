@@ -19,7 +19,9 @@ st.set_page_config(page_title="Delivery delay early warning", page_icon="📦", 
 page = st.navigation(
     [
         st.Page("overview.py", title="Overview", icon="📊", default=True),
-    ]
+        st.Page("risk.py", title="Risk", icon="⚠️"),
+    ],
+    position="top",
 )
 
 # Every page reads the database, so problems are caught here, once. The real error goes to

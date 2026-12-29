@@ -8,10 +8,11 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from delay_ews.ingest.replay import replay
+from delay_ews.model import score
 from delay_ews.warehouse import run_dbt
 
 APP = Path(__file__).parents[1] / "app" / "streamlit_app.py"
-PAGES = ["overview.py"]
+PAGES = ["overview.py", "risk.py"]
 
 
 @pytest.fixture(autouse=True)
@@ -43,10 +44,17 @@ def test_an_empty_database_shows_a_clear_message(database, page):
     assert "still empty" in app.warning[0].value
 
 
-@pytest.mark.integration
-def test_overview_counts_late_orders(database, data_dir):
+@pytest.fixture
+def scored_database(database, data_dir):
+    """The database as the daily job leaves it on 6 June 2018."""
     replay(as_of=date(2018, 6, 6), data_dir=data_dir)
     assert run_dbt("build") == 0
+    score.main()
+    return database
+
+
+@pytest.mark.integration
+def test_overview_counts_late_orders(scored_database):
     app = open_page("overview.py")
     assert not app.exception
     shown = {metric.label: metric.value for metric in app.metric}
@@ -56,3 +64,21 @@ def test_overview_counts_late_orders(database, data_dir):
     routes = app.dataframe[0].value
     assert routes["name"][0] == "RJ to RJ"
     assert routes["above_expected"][0] == pytest.approx(1 / 3)
+
+
+@pytest.mark.integration
+def test_risk_page_explains_and_rescores_an_order(scored_database):
+    app = open_page("risk.py")
+    assert "not the percentages" in app.warning[0].value
+    assert "No scored orders match" in app.info[0].value  # the only one has arrived
+
+    app.toggle[0].set_value(False).run()
+    assert not app.exception
+    assert list(app.dataframe[0].value["order_id"]) == ["new"]
+
+    before = app.dataframe[0].value["probability"][0]
+    window = next(box for box in app.number_input if box.label.startswith("Promised window"))
+    window.set_value(3)
+    app.button[0].click().run()
+    assert not app.exception
+    assert float(app.metric[0].value.rstrip("%")) / 100 > before  # a shorter promise is riskier
