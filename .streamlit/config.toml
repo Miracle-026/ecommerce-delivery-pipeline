@@ -1,0 +1,12 @@
+[theme]
+base = "light"
+primaryColor = "#257de0"
+textColor = "#191919"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# If something unexpected breaks, visitors see a short message. The details go to the log.
+showErrorDetails = "none"
+toolbarMode = "minimal"
