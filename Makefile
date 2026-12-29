@@ -1,4 +1,4 @@
-.PHONY: lint format test test-integration db-up db-down
+.PHONY: lint format test test-integration db-up db-down download tables load replay
 
 lint:
 	uv run ruff check .
@@ -22,4 +22,15 @@ db-down:
 
 download:
 	uv run python -m delay_ews.ingest.download
-	
+
+tables:
+	uv run python -m delay_ews.schema
+
+# First load: everything known at the end of 31 May 2018.
+load: download tables
+	uv run python -m delay_ews.ingest.replay --as-of 2018-05-31
+
+# Move the simulated clock forward: make replay, or make replay DAYS=7
+DAYS ?= 1
+replay:
+	uv run python -m delay_ews.ingest.replay --days $(DAYS)

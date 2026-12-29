@@ -11,6 +11,28 @@
 - **Late means the delivery date is after the estimated date.** Comparing timestamps
   would wrongly mark 1,292 same-day deliveries as late (8.1% instead of 6.8%).
 
+## Ingestion and replay
+- **Every run rebuilds the full picture for its date, then writes only the differences.**
+  It takes about 4 seconds, and a run repairs any gap left by an earlier one. Loading only
+  "today's events" would be faster but would miss them for good if a run were skipped.
+- **The clock is the latest successful run in `ops.pipeline_runs`.** A failed day is
+  retried by the next run. A date before the clock changes nothing.
+- **No foreign keys in `raw`.** One orphan row would otherwise block a whole load. The cost
+  is that Postgres will not catch orphans, so dbt relationship tests must.
+- **A late order never says "delivered" early.** When the estimated date passes, only orders
+  that ended another way, or have no delivery date, take the file's final status.
+- **Reviews appear when answered**, not when the survey is sent. The score does not exist
+  before that.
+- **Sellers, products and postcodes are loaded once, in full.** The files do not say when
+  they first appeared. Features must therefore not use a seller's mere presence.
+- **One run at a time**, using a Postgres advisory lock as well as the workflow's
+  `concurrency` group, because the group does not cover a run started from a laptop.
+- **The lock needs Neon's direct address**, not the one with `-pooler` in its name. A pooler
+  can switch connections mid-run and lose the lock.
+- **Postcodes keep 19,010 of 19,015 prefixes.** Five have no point inside Brazil.
+- **The schedule is off until the variable `REPLAY_ENABLED` is `true`**, so merging the
+  workflow does not start writing to Neon.
+
 ## Differences from the PRD's figures
 
 | Check | PRD | Official files | Cause |
