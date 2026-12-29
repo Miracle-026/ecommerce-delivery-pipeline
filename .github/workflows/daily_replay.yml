@@ -33,7 +33,7 @@ jobs:
           version: "0.14.0"
       - run: uv sync --locked --no-dev
       - run: uv run --no-dev python -m delay_ews.ingest.download
-      # Only this step can see the database password.
+      # Only the steps that need the database can see its password.
       - name: Create missing tables and replay
         env:
           DATABASE_URL: ${{ secrets.NEON_PIPELINE_URL }}
@@ -41,3 +41,8 @@ jobs:
         run: |
           uv run --no-dev python -m delay_ews.schema --tables-only
           uv run --no-dev python -m delay_ews.ingest.replay --days "$DAYS"
+      # If a dbt test fails, the job fails. The new raw rows stay saved.
+      - name: Build and test the warehouse
+        env:
+          DATABASE_URL: ${{ secrets.NEON_PIPELINE_URL }}
+        run: uv run --no-dev python -m delay_ews.warehouse build

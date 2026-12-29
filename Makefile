@@ -1,4 +1,4 @@
-.PHONY: lint format test test-integration db-up db-down download tables load replay transform
+.PHONY: lint format test test-integration db-up db-down download tables load replay transform freshness
 
 lint:
 	uv run ruff check .
@@ -38,3 +38,7 @@ replay:
 # Build every dbt model, then test it. Run it after load or replay.
 transform:
 	uv run python -m delay_ews.warehouse build
+
+# Check that the last successful replay is recent.
+freshness:
+	uv run python -m delay_ews.warehouse source freshness

@@ -50,6 +50,11 @@
   delivered and then canceled. Their `outcome_known_at` is empty, so training skips them.
 - **Impossible event times give a warning, not a failure.** They are errors in the source
   (166 orders and 23 orders) that we cannot fix.
+- **`make freshness` warns 26 hours after the last successful run and fails after 50.** That
+  is one missed daily run, then two. The daily job does not run it, because it would check
+  itself just after succeeding. The app will show the last run in Phase 4.
+- **The daily job runs dbt after the replay, in its own step.** If dbt fails, the new raw
+  rows stay saved and the next run builds from them.
 - **No dbt packages.** The one extra test we need, a key made of two columns, is six lines.
 - **Two category names were translated by hand**, because Olist's list leaves them out.
 - **A product weight of 0 g is treated as missing.** Four products have it.

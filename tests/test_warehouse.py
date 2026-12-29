@@ -59,3 +59,17 @@ def test_late_label_matches_the_python_reference(database, data_dir):
         "stuck": (None, datetime(2018, 6, 5)),  # never arrived, so late but without a label
         "canceled": (None, None),  # never counts
     }
+
+
+@pytest.mark.integration
+def test_freshness_fails_when_the_last_success_is_old(database, data_dir):
+    replay(data_dir=data_dir)
+    assert run_dbt("source", "freshness") == 0
+
+    database.execute("UPDATE ops.pipeline_runs SET finished_at = now() - interval '3 days'")
+    # A failed run today must not hide the old success.
+    database.execute(
+        "INSERT INTO ops.pipeline_runs (as_of_date, status, finished_at) "
+        "VALUES ('2018-06-01', 'failed', now())"
+    )
+    assert run_dbt("source", "freshness") == 1
