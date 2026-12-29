@@ -1,13 +1,13 @@
 """Fit the model that ships and save it with a small file that describes it."""
 
 import json
-from pathlib import Path
 
 import joblib
 import pandas as pd
 import sklearn
 from sklearn.pipeline import Pipeline
 
+from delay_ews.config import MODEL_DIR
 from delay_ews.db import connect
 from delay_ews.ingest.replay import FIRST_AS_OF, current_date
 from delay_ews.model.backtest import REPORTS_DIR
@@ -18,7 +18,6 @@ from delay_ews.model.data import load_orders
 from delay_ews.model.explain import explain, importance
 from delay_ews.model.split import FINAL_TEST, TRAINING_START, Period
 
-MODEL_DIR = Path(__file__).parents[3] / "models"
 VERSION = "logistic-2018-06-01"  # the method and the training cut-off
 
 

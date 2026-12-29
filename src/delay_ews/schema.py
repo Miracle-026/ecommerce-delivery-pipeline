@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 SQL_DIR = Path(__file__).parents[2] / "sql"
 SCHEMAS = "001_schemas.sql"
-TABLES = "004_tables.sql"
+TABLES = ["004_tables.sql", "005_predictions.sql"]
 
 
 def create_tables(conn: psycopg.Connection, *, tables_only: bool = False) -> None:
@@ -21,7 +21,7 @@ def create_tables(conn: psycopg.Connection, *, tables_only: bool = False) -> Non
     On Neon use tables_only: the admin already made the schemas there, and
     pipeline_rw is not allowed to create schemas.
     """
-    files = [TABLES] if tables_only else [SCHEMAS, TABLES]
+    files = TABLES if tables_only else [SCHEMAS, *TABLES]
     with conn.transaction():
         for name in files:
             conn.execute((SQL_DIR / name).read_text())

@@ -1,4 +1,4 @@
-.PHONY: lint format test test-integration db-up db-down download tables load replay transform freshness \
+.PHONY: lint format test test-integration db-up db-down download tables load replay transform score daily freshness \
 	history backtest calibrate train final-test charts
 
 lint:
@@ -39,6 +39,13 @@ replay:
 # Build every dbt model, then test it. Run it after load or replay.
 transform:
 	uv run python -m delay_ews.warehouse build
+
+# Give every new order one risk score. Run it after transform.
+score:
+	uv run python -m delay_ews.model.score
+
+# Everything the scheduled job does, on the database in DATABASE_URL: make daily DAYS=7
+daily: tables replay transform score
 
 # Check that the last successful replay is recent.
 freshness:
