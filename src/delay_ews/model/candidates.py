@@ -9,6 +9,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+from xgboost import XGBClassifier
 
 from delay_ews.model.data import CATEGORIES, NUMBERS
 
@@ -24,6 +25,7 @@ SKEWED = [
     "total_weight_g",
     "total_volume_cm3",
     "seller_prior_orders",
+    "seller_open_orders",
 ]
 
 
@@ -48,3 +50,9 @@ def logistic_regression(numbers: list[str] = NUMBERS, **settings) -> Pipeline:
         (make_pipeline(one_hot(), StandardScaler(with_std=False)), CATEGORIES),
     )
     return make_pipeline(prepare, LogisticRegression(max_iter=2000, **settings))
+
+
+def xgboost(numbers: list[str] = NUMBERS, **settings) -> Pipeline:
+    # Trees need no logs or scaling, and they send missing values down their own branch.
+    prepare = make_column_transformer(("passthrough", numbers), (one_hot(), CATEGORIES))
+    return make_pipeline(prepare, XGBClassifier(random_state=0, **settings))

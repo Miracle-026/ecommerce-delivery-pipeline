@@ -8,8 +8,8 @@ import pytest
 from model_data import make_orders
 
 from delay_ews.ingest.replay import replay
-from delay_ews.model.backtest import backtest
-from delay_ews.model.candidates import logistic_regression
+from delay_ews.model.backtest import backtest, helps
+from delay_ews.model.candidates import logistic_regression, xgboost
 from delay_ews.model.data import load_orders, require_all_outcomes
 from delay_ews.model.evaluate import ranking_metrics
 from delay_ews.model.split import BACKTESTS, FINAL_TEST
@@ -53,15 +53,24 @@ def test_metrics_worked_out_by_hand():
     assert metrics["pr_auc"] == pytest.approx((1 / 1 + 2 / 6 + 3 / 7 + 4 / 8) / 4)
 
 
-def test_logistic_regression_learns_and_the_noise_baseline_does_not():
+def test_models_learn_and_the_noise_baseline_does_not():
     orders = make_orders()
     assert backtest(orders, logistic_regression)["roc_auc"].mean() > 0.7
+    assert backtest(orders, xgboost)["roc_auc"].mean() > 0.7
     assert backtest(orders, None)["roc_auc"].mean() < 0.6  # the seller rate is random here
 
 
-def test_model_accepts_a_missing_distance_and_a_new_category():
+def test_a_change_is_kept_only_if_it_helps_in_two_periods():
+    old = pd.DataFrame({"pr_auc": [0.10, 0.10, 0.10]})
+    assert helps(pd.DataFrame({"pr_auc": [0.12, 0.11, 0.09]}), old)
+    assert not helps(pd.DataFrame({"pr_auc": [0.20, 0.09, 0.09]}), old)  # one lucky period
+    assert not helps(pd.DataFrame({"pr_auc": [0.11, 0.11, 0.05]}), old)  # worse on average
+
+
+@pytest.mark.parametrize("build", [logistic_regression, xgboost])
+def test_model_accepts_a_missing_distance_and_a_new_category(build):
     orders = make_orders()
-    model = logistic_regression().fit(orders, orders["is_late"])
+    model = build().fit(orders, orders["is_late"])
     odd = orders.head(1).assign(distance_km=np.nan, product_category="never seen")
     assert 0 < model.predict_proba(odd)[0, 1] < 1
 

@@ -67,6 +67,37 @@ def test_seller_history_worked_out_by_hand(database, data_dir):
     assert rate == pytest.approx((1 + 20 * platform_rate) / (2 + 20))
 
 
+def test_recent_history_worked_out_by_hand(database, data_dir):
+    write_orders(
+        data_dir,
+        [
+            ("scored", "s1", "2018-03-10 12:00:00", None, "2018-03-30", "shipped"),
+            # Known inside the last 14 days: one on time, one late.
+            ("a", "s1", "2018-02-20 09:00:00", "2018-03-05 10:00:00", "2018-03-08", "delivered"),
+            ("b", "s1", "2018-02-20 09:00:00", "2018-03-12 10:00:00", "2018-03-06", "delivered"),
+            # Known 23 days ago: outside 14 days, inside 30.
+            ("c", "s2", "2018-02-01 09:00:00", "2018-02-15 10:00:00", "2018-02-20", "delivered"),
+            # Known 38 days ago: outside both.
+            ("d", "s2", "2018-01-05 09:00:00", "2018-01-31 10:00:00", "2018-01-20", "delivered"),
+            # Still open at the purchase. Nobody knows yet that "f" will be canceled.
+            ("e", "s1", "2018-03-01 09:00:00", "2018-03-10 15:00:00", "2018-03-20", "delivered"),
+            ("f", "s1", "2018-03-01 09:00:00", None, "2018-03-20", "canceled"),
+            # Open, but at another seller.
+            ("g", "s2", "2018-03-01 09:00:00", "2018-03-15 15:00:00", "2018-03-20", "delivered"),
+        ],
+    )
+    replay(as_of=date(2018, 4, 30), data_dir=data_dir)
+    assert run_dbt("build") == 0
+
+    platform, state, open_orders = database.execute(
+        "SELECT platform_late_14d, state_late_30d, seller_open_orders "
+        "FROM staging.int_recent_history WHERE order_id = 'scored'"
+    ).fetchone()
+    assert platform == pytest.approx(1 / 2)  # a and b
+    assert state == pytest.approx((1 + 20 * 1 / 2) / (3 + 20))  # a, b and c, one of them late
+    assert open_orders == 2  # e and f
+
+
 def test_features_do_not_change_when_the_future_arrives(database, data_dir):
     """Build the features on 31 March and again at the end. Old rows must be identical."""
     rng = random.Random(7)

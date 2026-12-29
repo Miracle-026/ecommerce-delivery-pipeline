@@ -56,10 +56,14 @@ select
     -- one late order from giving a new seller a 100% late rate.
     history.seller_prior_orders,
     (history.seller_prior_late + 20 * history.platform_late_rate)
-        / (history.seller_prior_orders + 20) as seller_prior_late_rate
+        / (history.seller_prior_orders + 20) as seller_prior_late_rate,
+
+    -- Bought from this seller and not yet delivered or overdue.
+    recent.seller_open_orders
 from {{ ref('fct_orders') }} as orders
 inner join item_details on orders.order_id = item_details.order_id
 inner join history on orders.order_id = history.order_id
+inner join {{ ref('int_recent_history') }} as recent on orders.order_id = recent.order_id
 inner join {{ ref('dim_customers') }} as customers
     on orders.customer_id = customers.customer_id
 inner join {{ ref('dim_sellers') }} as sellers on orders.main_seller_id = sellers.seller_id

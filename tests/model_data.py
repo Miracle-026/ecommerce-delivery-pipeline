@@ -3,12 +3,14 @@
 import numpy as np
 import pandas as pd
 
-from delay_ews.model.data import NUMBERS
+from delay_ews.model.data import EXPERIMENTAL, NUMBERS
 
 
 def make_orders(count: int = 3000, seed: int = 0) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
-    orders = pd.DataFrame({name: rng.integers(1, 30, count).astype(float) for name in NUMBERS})
+    orders = pd.DataFrame(
+        {name: rng.integers(1, 30, count).astype(float) for name in NUMBERS + EXPERIMENTAL}
+    )
     orders["order_id"] = [f"o{number}" for number in range(count)]
     orders["distance_km"] = rng.uniform(0, 3000, count)
     orders.loc[::50, "distance_km"] = np.nan  # some postcodes have no known point

@@ -25,6 +25,8 @@ NUMBERS = [
     "seller_prior_orders",
     "seller_prior_late_rate",
 ]
+# Tried in the backtests. Only seller_open_orders helped the model that ships.
+EXPERIMENTAL = ["platform_late_14d", "state_late_30d", "seller_open_orders"]
 
 # By now every order has arrived or passed its estimated date.
 ALL_OUTCOMES_KNOWN = date(2018, 10, 31)
@@ -38,9 +40,11 @@ def load_orders(
     The default leaves out the final test period, so a backtest cannot see it by accident.
     """
     query = """
-        SELECT features.*, orders.purchased_at, orders.delivered_at, orders.is_late
+        SELECT features.*, orders.purchased_at, orders.delivered_at, orders.is_late,
+            recent.platform_late_14d, recent.state_late_30d
         FROM marts.ml_features AS features
         JOIN marts.fct_orders AS orders USING (order_id)
+        JOIN staging.int_recent_history AS recent USING (order_id)
         WHERE orders.is_late IS NOT NULL
             AND orders.outcome_known_at IS NOT NULL
             AND orders.purchased_at < %s
@@ -50,7 +54,7 @@ def load_orders(
     columns = [column.name for column in cursor.description]
     orders = pd.DataFrame(cursor.fetchall(), columns=columns)
     # Postgres integers, decimals and true/false all become plain numbers. Empty becomes NaN.
-    types = {name: float for name in columns if name in NUMBERS}
+    types = {name: float for name in columns if name in NUMBERS + EXPERIMENTAL}
     return orders.astype(types | {"is_late": int})
 
 
