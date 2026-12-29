@@ -20,6 +20,7 @@ page = st.navigation(
     [
         st.Page("overview.py", title="Overview", icon="📊", default=True),
         st.Page("risk.py", title="Risk", icon="⚠️"),
+        st.Page("costs.py", title="Costs", icon="💰"),
     ],
     position="top",
 )

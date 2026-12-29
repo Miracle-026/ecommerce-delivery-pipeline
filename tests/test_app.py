@@ -3,6 +3,7 @@
 from datetime import date
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
@@ -82,3 +83,25 @@ def test_risk_page_explains_and_rescores_an_order(scored_database):
     app.button[0].click().run()
     assert not app.exception
     assert float(app.metric[0].value.rstrip("%")) / 100 > before  # a shorter promise is riskier
+
+
+def test_cost_page_repeats_the_published_figures():
+    published = pd.read_csv(APP.parents[1] / "reports" / "break_even.csv")
+    published = published[
+        (published["action"] == "message the customer early") & (published["late_cost"] == 25)
+    ].set_index("period")
+    app = open_page("costs.py")
+    assert not app.exception
+    shown = app.dataframe[0].value.set_index("period").astype(float)
+    for period, row in published.iterrows():
+        # The page uses scores rounded to four digits, so allow a tiny difference.
+        assert shown["net"][period] == pytest.approx(row["net_value"], abs=0.5)
+        assert shown["recall"][period] == pytest.approx(100 * row["recall"], abs=0.1)
+        assert shown["everyone"][period] == pytest.approx(row["net_value_if_everyone"], abs=0.01)
+
+
+def test_cost_page_says_when_acting_can_never_pay():
+    app = open_page("costs.py")
+    app.slider[1].set_value(20.0).run()  # costs 20, avoids 15% of 25
+    assert "can never pay" in app.info[0].value
+    assert (app.dataframe[0].value["net"] == 0).all()
