@@ -46,3 +46,7 @@ Thumbs.db
 .vscode/
 .idea/
 .ipynb_checkpoints/
+
+# MLflow run history, kept on each laptop
+mlflow.db
+mlartifacts/

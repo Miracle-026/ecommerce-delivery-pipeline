@@ -77,6 +77,27 @@
 - **The three experimental features are left to Phase 3** (`platform_late_14d`,
   `state_late_30d`, `seller_open_orders`), because the backtests decide whether to keep them.
 
+## Model
+- **A training row is chosen by its delivery date, not its purchase date.** An order has a label
+  only once it is delivered, so this is exactly what a real run on the cut-off day would have.
+  Choosing by purchase date would use labels from the future.
+- **Overdue orders that had not arrived by the cut-off are not used for training.** The first
+  version used those that the full files show arriving later. That leaked: of 687 overdue orders
+  on 1 November 2017 only 37 ever arrived, and nobody could tell which 37 that day. Leaving them
+  out lowered the mean PR-AUC by about 0.006. Counting all 687 as late was also tried. It scored
+  lower still, because most of them were lost, which is a different problem from late.
+- **Only delivered orders are scored.** An order that never arrives has no label, so no result
+  here says how the model treats lost parcels.
+- **Backtest code cannot load the final test period.** `load_orders` leaves out purchases
+  from 1 June 2018 unless a caller asks for them, and only the final test does.
+- **Evaluation refuses to run until the database holds all history** (`make history`, local
+  only). On 31 May 2018 a May order has a label only if it was fast or already late.
+- **The baselines are the overall late rate, the seller's late rate and logistic regression.**
+  Giving every order the same risk has a PR-AUC equal to the late rate and a lift of 1, so
+  the `late_rate` column is that baseline.
+- **Skewed numbers are logged for logistic regression.** A few very heavy or expensive orders
+  would otherwise decide the weights.
+
 ## Differences from the PRD's figures
 
 | Check | PRD | Official files | Cause |
