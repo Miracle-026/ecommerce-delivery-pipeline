@@ -1,0 +1,79 @@
+models:
+  - name: fct_orders
+    description: One row per order, including orders with no items.
+    data_tests:
+      # Real source errors: 166 orders have pickup before purchase and 23 have delivery
+      # before pickup. They are worth seeing, but should not stop the pipeline.
+      - in_time_order:
+          arguments: {earlier: purchased_at, later: shipped_at}
+          config: {severity: warn}
+      - in_time_order:
+          arguments: {earlier: shipped_at, later: delivered_at}
+          config: {severity: warn}
+      - in_time_order:
+          arguments: {earlier: purchased_at, later: delivered_at}
+      - in_time_order:
+          arguments: {earlier: purchased_at, later: outcome_known_at}
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_customers'), field: customer_id}
+      - name: main_seller_id
+        data_tests:
+          - not_null:
+              config: {where: item_count > 0}
+          - relationships:
+              arguments: {to: ref('dim_sellers'), field: seller_id}
+      - name: main_product_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_products'), field: product_id}
+      - name: purchase_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_dates'), field: date_day}
+      - name: estimated_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_dates'), field: date_day}
+      - name: is_late
+        description: >
+          True if delivered after the estimated date, comparing dates only. Empty if not
+          delivered. The Python reference is delay_ews.labels.is_late.
+      - name: outcome_known_at
+        description: >
+          When the outcome became known: at delivery if on time, otherwise when the day
+          after the estimated date starts. Empty for canceled and unavailable orders.
+          Training may use an order only if this is before the cut-off and is_late is filled.
+
+  - name: dim_customers
+    description: One row per customer_id, which means one per order.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_sellers
+    description: One row per seller.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    description: One row per product, with its category in English.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: product_category
+        data_tests: [not_null]
+
+  - name: dim_dates
+    description: One row per calendar day from 2016 to 2018.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]

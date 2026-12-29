@@ -38,6 +38,18 @@
   dbt then always use the same database.
 - **Staging models are views, one per raw table.** They only rename and clean, so they
   take no space on Neon and are never out of date.
+- **Marts are tables, rebuilt in full each run.** It takes about 4 seconds for all 99,441
+  orders. Updating only new rows would be faster at a larger scale, but harder to keep right.
+- **`fct_orders` has one row per order, including the 775 with no items.** They are real
+  orders, so the dashboard counts them. The model does not score them.
+- **For an order with several sellers, the most expensive item decides the seller**, product
+  and category. On a tie, the lowest item number wins.
+- **`dim_customers` has one row per `customer_id`, so one per order.** People move, and the
+  distance needs the address that order used.
+- **`is_late` is filled for 96,476 orders, not the PRD's 96,470.** The other six were
+  delivered and then canceled. Their `outcome_known_at` is empty, so training skips them.
+- **Impossible event times give a warning, not a failure.** They are errors in the source
+  (166 orders and 23 orders) that we cannot fix.
 - **No dbt packages.** The one extra test we need, a key made of two columns, is six lines.
 - **Two category names were translated by hand**, because Olist's list leaves them out.
 - **A product weight of 0 g is treated as missing.** Four products have it.
