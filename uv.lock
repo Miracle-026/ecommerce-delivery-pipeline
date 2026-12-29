@@ -585,6 +585,7 @@ dependencies = [
 dev = [
     { name = "ipykernel" },
     { name = "jinja2" },
+    { name = "matplotlib" },
     { name = "mlflow" },
     { name = "pytest" },
     { name = "ruff" },
@@ -607,6 +608,7 @@ requires-dist = [
 dev = [
     { name = "ipykernel", specifier = ">=7.4.0" },
     { name = "jinja2", specifier = ">=3.1.6" },
+    { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "mlflow", specifier = ">=3.19.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.8" },

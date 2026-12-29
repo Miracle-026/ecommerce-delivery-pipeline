@@ -137,6 +137,24 @@
   test compares them with the SHAP library. The app then needs no extra package.
 - **The saved model is committed.** It is 12 KB, and the daily job needs it.
 
+### Fixed before the final test
+- **Model:** logistic regression, `alpha=100`, the PRD's features plus `seller_open_orders`.
+- **Probabilities:** corrected on the last two months, then refitted on everything.
+- **Flag:** above 13.3%.
+- **File:** `models/risk_model.joblib`, version `logistic-2018-06-01`. The final test loads this
+  file and does not fit it again.
+- **Expected:** weaker precision, because the PRD already shows a lower late rate for June to
+  August. This was known, and no choice was changed because of it.
+
+### Final test log
+- **Run once, on 29 December 2026**, on 18,603 orders bought from June to August 2018. Results are
+  in `reports/final_test.json`, and `make final-test` refuses to run while that file exists.
+- **Result:** lift 3.1, PR-AUC 0.104, ROC-AUC 0.73. The probabilities were about four times too
+  high (14.9% predicted, 3.6% late), so acting on them would have lost money in every case where
+  the model flagged anything.
+- **Nothing was changed afterwards.** XGBoost did much worse than in the backtests (ROC-AUC 0.47).
+  We have not looked into why, because that would mean scoring this period again.
+
 ## Differences from the PRD's figures
 
 | Check | PRD | Official files | Cause |
