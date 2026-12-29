@@ -137,6 +137,15 @@
   test compares them with the SHAP library. The app then needs no extra package.
 - **The saved model is committed.** It is 12 KB, and the daily job needs it.
 
+### Fixed before the final test
+- **Model:** logistic regression, `alpha=100`, the PRD's features plus `seller_open_orders`.
+- **Probabilities:** corrected on the last two months, then refitted on everything.
+- **Flag:** above 13.3%.
+- **File:** `models/risk_model.joblib`, version `logistic-2018-06-01`. The final test loads this
+  file and does not fit it again.
+- **Expected:** weaker precision, because the PRD already shows a lower late rate for June to
+  August. This was known, and no choice was changed because of it.
+
 ## Differences from the PRD's figures
 
 | Check | PRD | Official files | Cause |
