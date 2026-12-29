@@ -14,13 +14,13 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score, confusion_matrix, precision_recall_fscore_support
 
-from delay_ews.model.backtest import REPORTS_DIR
 from delay_ews.reviews import baseline
 from delay_ews.reviews.classify import classify, cost_per_thousand, prompt_version
-from delay_ews.reviews.data import LABEL_NAMES, LABELS, WORK_DIR
+from delay_ews.reviews.data import LABEL_NAMES, LABELS, ROOT, WORK_DIR
 from delay_ews.reviews.labels import FIRST_ROUND, SECOND_ROUND, load_labelled
 from delay_ews.reviews.llm import INPUT_PRICE, MODEL, OUTPUT_PRICE
 
+REPORTS_DIR = ROOT / "reports"
 DEV, TEST = REPORTS_DIR / "review_dev.json", REPORTS_DIR / "review_test.json"
 PREDICTIONS = REPORTS_DIR / "review_test_predictions.csv"
 AGREEMENT = REPORTS_DIR / "review_agreement.json"
@@ -38,7 +38,9 @@ def scores(actual: pd.Series, predicted: pd.Series) -> dict:
     praise. A label that nobody gave by hand in this half is left out of the average.
     """
     used = [label for label in LABELS if (actual == label).any()]
-    columns = precision_recall_fscore_support(actual, predicted, labels=used, zero_division=0)
+    columns = precision_recall_fscore_support(
+        actual, predicted, labels=used, average=None, zero_division=0
+    )
     per_label = pd.DataFrame(
         dict(zip(["precision", "recall", "f1", "reviews"], columns, strict=True)), index=used
     )
@@ -84,7 +86,9 @@ def show(result: dict, reviews: int) -> None:
     print(f"\n{reviews} reviews")
     for name, title in CLASSIFIERS.items():
         low, high = result[name]["macro_f1_range"]
-        print(f"\n{title}: macro-F1 {result[name]['macro_f1']:.3f} (95% range {low:.3f}-{high:.3f})")
+        print(
+            f"\n{title}: macro-F1 {result[name]['macro_f1']:.3f} (95% range {low:.3f}-{high:.3f})"
+        )
         table = pd.DataFrame(result[name]["per_label"]).T
         print(table.round(2).astype({"reviews": int}).to_string())
 
@@ -194,8 +198,12 @@ def summary(result: dict, predictions: pd.DataFrame, agreed: dict | None) -> str
 
 Written by `make review-test`. Do not edit it by hand.
 
-Scored once, on {result["run_on"]}, on {result["reviews"]} locked reviews that were never used to train
-the simple classifier or change the prompt. The simple classifier learned from {result["trained_on"]}
+Scored once, on {result["run_on"]}, on {
+        result["reviews"]
+    } locked reviews that were never used to train
+the simple classifier or change the prompt. The simple classifier learned from {
+        result["trained_on"]
+    }
 other reviews.
 
 {
@@ -214,11 +222,15 @@ other reviews.
         )
     }
 
-**Used in the app: {CLASSIFIERS[best]}.** The rule was fixed before labelling: the LLM is used only if its
+**Used in the app: {
+        CLASSIFIERS[best]
+    }.** The rule was fixed before labelling: the LLM is used only if its
 macro-F1 on the development set is at least {MARGIN} higher.
 
-The LLM is `{result["model"]}` with prompt `{result["prompt"]}`. It used {cost["input_tokens"]:,} input and
-{cost["output_tokens"]:,} output tokens per 1,000 reviews. The cost uses paid prices of ${INPUT_PRICE:.2f}
+The LLM is `{result["model"]}` with prompt `{result["prompt"]}`. It used {
+        cost["input_tokens"]:,} input and
+{cost["output_tokens"]:,} output tokens per 1,000 reviews. The cost uses paid prices of ${
+        INPUT_PRICE:.2f}
 and ${OUTPUT_PRICE:.2f} per million tokens.
 
 ## By label ({CLASSIFIERS[best]})
@@ -229,7 +241,10 @@ and ${OUTPUT_PRICE:.2f} per million tokens.
             [
                 [
                     LABEL_NAMES[label],
-                    *(f"{result[best]['per_label'][label][m]:.2f}" for m in ("precision", "recall")),
+                    *(
+                        f"{result[best]['per_label'][label][m]:.2f}"
+                        for m in ("precision", "recall")
+                    ),
                     f"{result[best]['per_label'][label]['f1']:.2f}",
                     result[best]["per_label"][label]["reviews"],
                 ]
@@ -260,8 +275,8 @@ A label with few reviews has an uncertain score.
 
 - One person labelled everything, with English machine translations beside the Portuguese.
 - Low ratings were drawn more often than they occur, so these scores describe this mix of reviews.
-- Claude translated the sample and then wrote the first prompt, so the locked reviews were not unseen by
-  the prompt's author. No labels existed at that time.
+- Claude translated the sample and then wrote the first prompt, so its author had seen the locked
+  reviews. No labels existed at that time.
 """
 
 

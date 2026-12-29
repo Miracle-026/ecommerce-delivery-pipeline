@@ -16,7 +16,7 @@ def build() -> Pipeline:
     )
     # Some complaints are rare. "balanced" makes a mistake on them count for more. Only the
     # label is used here, never a probability, so the distortion noted in Phase 3 is harmless.
-    model = LogisticRegression(C=10, class_weight="balanced", max_iter=2000)
+    model = LogisticRegression(alpha=0.1, class_weight="balanced", max_iter=2000)
     return make_pipeline(make_union(words, letters), model)
 
 
