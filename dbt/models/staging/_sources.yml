@@ -10,6 +10,17 @@ sources:
       - name: geolocation
       - name: order_reviews
 
+  - name: predictions
+    schema: marts
+    description: Written by delay_ews.model.score, not by dbt.
+    tables:
+      - name: order_risk_predictions
+        columns:
+          - name: order_id
+            data_tests:
+              - relationships:
+                  arguments: {to: ref('ml_features'), field: order_id}
+
   - name: ops
     description: Records about the pipeline itself.
     tables:

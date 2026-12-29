@@ -73,3 +73,32 @@ def test_freshness_fails_when_the_last_success_is_old(database, data_dir):
         "VALUES ('2018-06-01', 'failed', now())"
     )
     assert run_dbt("source", "freshness") == 1
+
+
+@pytest.mark.integration
+def test_weekly_monitoring_worked_out_by_hand(database, data_dir):
+    replay(as_of=date(2018, 6, 3), data_dir=data_dir)
+    assert run_dbt("build") == 0
+    for order_id, probability in [("late", 0.2), ("canceled", 0.9), ("stuck", 0.3), ("new", 0.1)]:
+        database.execute(
+            "INSERT INTO marts.order_risk_predictions VALUES (%s, 'v1', %s, false, '2018-06-03')",
+            (order_id, probability),
+        )
+    query = """
+        SELECT week_start, orders, delivered_orders, late_orders, overdue_orders, open_orders,
+            predicted_late_rate, actual_late_rate, top10_lift, is_settled
+        FROM marts.risk_by_week ORDER BY week_start
+    """
+    # On 3 June "late" is one day past its promise. The other two can still arrive on time.
+    assert database.execute(query).fetchall() == [
+        (date(2018, 5, 21), 1, 0, 0, 1, 0, None, None, None, True),
+        (date(2018, 5, 28), 2, 0, 0, 0, 2, None, None, None, False),
+    ]
+
+    replay(as_of=date(2018, 6, 6), data_dir=data_dir)
+    assert run_dbt("run") == 0
+    # "late" and "new" have arrived. "stuck" is overdue. "canceled" never counts.
+    assert database.execute(query).fetchall() == [
+        (date(2018, 5, 21), 1, 1, 1, 0, 0, 0.2, 1.0, 1.0, True),
+        (date(2018, 5, 28), 2, 1, 0, 1, 0, 0.1, 0.0, None, True),
+    ]

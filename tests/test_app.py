@@ -13,7 +13,7 @@ from delay_ews.model import score
 from delay_ews.warehouse import run_dbt
 
 APP = Path(__file__).parents[1] / "app" / "streamlit_app.py"
-PAGES = ["overview.py", "risk.py"]
+PAGES = ["overview.py", "risk.py", "costs.py", "monitoring.py"]
 
 
 @pytest.fixture(autouse=True)
@@ -85,7 +85,8 @@ def test_risk_page_explains_and_rescores_an_order(scored_database):
     assert float(app.metric[0].value.rstrip("%")) / 100 > before  # a shorter promise is riskier
 
 
-def test_cost_page_repeats_the_published_figures():
+@pytest.mark.integration
+def test_cost_page_repeats_the_published_figures(scored_database):
     published = pd.read_csv(APP.parents[1] / "reports" / "break_even.csv")
     published = published[
         (published["action"] == "message the customer early") & (published["late_cost"] == 25)
@@ -100,8 +101,21 @@ def test_cost_page_repeats_the_published_figures():
         assert shown["everyone"][period] == pytest.approx(row["net_value_if_everyone"], abs=0.01)
 
 
-def test_cost_page_says_when_acting_can_never_pay():
+@pytest.mark.integration
+def test_cost_page_says_when_acting_can_never_pay(scored_database):
     app = open_page("costs.py")
     app.slider[1].set_value(20.0).run()  # costs 20, avoids 15% of 25
     assert "can never pay" in app.info[0].value
     assert (app.dataframe[0].value["net"] == 0).all()
+
+
+@pytest.mark.integration
+def test_monitoring_waits_for_outcomes_and_hides_error_texts(scored_database):
+    scored_database.execute(
+        "INSERT INTO ops.pipeline_runs (as_of_date, status, finished_at, error) "
+        "VALUES ('2018-06-07', 'failed', now(), 'could not reach secret-host')"
+    )
+    app = open_page("monitoring.py")
+    assert not app.exception
+    assert list(app.dataframe[-1].value["status"]) == ["failed", "success"]
+    assert "secret-host" not in str(app)

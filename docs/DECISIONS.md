@@ -189,6 +189,14 @@
   fitting models. A test checks that it repeats the published break-even table.
 - **The final test appears as one saved result, not as a slider.** Trying many thresholds on it
   would be tuning on it.
+- **A week is judged only when at most 2% of its orders are still open.** On-time orders arrive
+  first, so a young week always shows too few late ones. This takes about a month. The cost
+  page's live figures follow the same rule.
+- **Monitoring counts delivered orders only**, like the final test, so the two can be compared.
+  Overdue orders that never arrived have no label and are shown in their own column.
+- **`risk_by_week` is a view.** Scoring runs after dbt, so a table would miss the newest scores.
+- **Monitoring never feeds back into the model.** June to August 2018 is also the final test period.
+- **The run history on the page leaves out error texts**, because the app is public.
 
 ## Differences from the PRD's figures
 
