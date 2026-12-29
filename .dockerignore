@@ -1,0 +1,20 @@
+# Never copy secrets into an image: anyone who has the image can read them.
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Not needed to run the project.
+.git
+.venv
+data
+dbt/target
+dbt/logs
+docs
+notebooks
+tests
+mlflow.db
+mlruns
+mlartifacts
+**/__pycache__
+.pytest_cache
+.ruff_cache

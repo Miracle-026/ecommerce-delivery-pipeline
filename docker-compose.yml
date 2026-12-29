@@ -15,5 +15,41 @@ services:
       timeout: 3s
       retries: 10
 
+  # The two services below start only with `make demo`. `make db-up` ignores them.
+
+  # Runs once: download the data, load it up to 31 July 2018, build the warehouse, score, stop.
+  pipeline:
+    profiles: [demo]
+    build: .
+    image: delay-ews
+    environment: &database
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    volumes:
+      - olist:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        python -m delay_ews.ingest.download
+        python -m delay_ews.schema
+        python -m delay_ews.ingest.replay --as-of 2018-07-31
+        python -m delay_ews.warehouse build
+        python -m delay_ews.model.score
+
+  # Starts only if the pipeline succeeded.
+  app:
+    profiles: [demo]
+    image: delay-ews
+    environment: *database
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+
 volumes:
   pgdata:
+  olist:
