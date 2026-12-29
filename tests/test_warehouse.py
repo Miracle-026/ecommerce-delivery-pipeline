@@ -1,10 +1,11 @@
 """The dbt models, built from invented rows in a real Postgres."""
 
-from datetime import date
+from datetime import date, datetime, time
 
 import pytest
 
 from delay_ews.ingest.replay import replay
+from delay_ews.labels import is_late
 from delay_ews.warehouse import dbt_env, run_dbt
 
 
@@ -29,3 +30,32 @@ def test_every_model_builds_and_passes_its_tests(database, data_dir):
         "SELECT product_id, product_category, volume_cm3 FROM staging.stg_products ORDER BY 1"
     ).fetchall()
     assert products == [("p1", "perfumery", 2240), ("p2", "unknown", 3000)]
+
+
+@pytest.mark.integration
+def test_late_label_matches_the_python_reference(database, data_dir):
+    replay(as_of=date(2018, 6, 6), data_dir=data_dir)
+    # Delivered in the afternoon of the estimated day, so on time. Comparing times fails this.
+    database.execute(
+        """
+        UPDATE raw.orders SET order_delivered_customer_date = '2018-06-20 15:00'
+        WHERE order_id = 'new'
+        """
+    )
+    assert run_dbt("build") == 0
+
+    rows = database.execute(
+        "SELECT order_id, delivered_at, estimated_date, is_late, outcome_known_at "
+        "FROM marts.fct_orders"
+    ).fetchall()
+    for _, delivered_at, estimated_date, late, _ in rows:
+        assert late == is_late(delivered_at, datetime.combine(estimated_date, time.min))
+
+    outcomes = {row[0]: row[3:] for row in rows}
+    assert outcomes == {
+        "on_time": (False, datetime(2018, 6, 2, 15)),  # known at delivery
+        "new": (False, datetime(2018, 6, 20, 15)),
+        "late": (True, datetime(2018, 6, 3)),  # known before it arrived on 5 June
+        "stuck": (None, datetime(2018, 6, 5)),  # never arrived, so late but without a label
+        "canceled": (None, None),  # never counts
+    }
