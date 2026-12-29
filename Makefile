@@ -1,5 +1,5 @@
 .PHONY: lint format test test-integration db-up db-down download tables load replay transform score daily app freshness \
-	history backtest calibrate train final-test charts
+	history backtest calibrate train final-test charts demo demo-down
 
 lint:
 	uv run ruff check .
@@ -20,6 +20,15 @@ db-up:
 
 db-down:
 	docker compose down
+
+# Everything in Docker, with no Python needed: load, build, score, then open the app at
+# http://localhost:8501. Press Ctrl+C to stop it. It uses the same local database as db-up.
+demo:
+	docker compose --profile demo up --build
+
+# Remove the demo's containers. The data stays for next time.
+demo-down:
+	docker compose --profile demo down
 
 download:
 	uv run python -m delay_ews.ingest.download

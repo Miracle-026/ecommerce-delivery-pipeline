@@ -198,6 +198,16 @@
 - **Monitoring never feeds back into the model.** June to August 2018 is also the final test period.
 - **The run history on the page leaves out error texts**, because the app is public.
 
+## Release
+- **`make demo` runs everything in Docker.** A stranger needs no Python or uv. Python work still uses
+  `make db-up` and `uv run`, which is faster when code changes often.
+- **One image for the pipeline and the app.** They share the same code and packages. Two smaller images
+  would mean two builds to keep in step.
+- **The demo stops at 31 July 2018.** By then June has settled, so the monitoring page has something
+  to show.
+- **The app in Docker is open to this computer only** (`127.0.0.1`), not to the whole network.
+- **CI builds the image but does not run the demo**, because CI never downloads the real data.
+
 ## Differences from the PRD's figures
 
 | Check | PRD | Official files | Cause |

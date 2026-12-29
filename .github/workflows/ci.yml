@@ -39,3 +39,11 @@ jobs:
       - run: make lint
       - run: make test
       - run: make test-integration
+
+  # Proves that the Dockerfile still builds and that the image can start the app's packages.
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --tag delay-ews .
+      - run: docker run --rm delay-ews python -c "from delay_ews.model.score import load_model; load_model()"
