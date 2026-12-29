@@ -1,5 +1,5 @@
 .PHONY: lint format test test-integration db-up db-down download tables load replay transform freshness \
-	history backtest
+	history backtest calibrate
 
 lint:
 	uv run ruff check .
@@ -52,3 +52,7 @@ history: download tables
 # Compare the models on the three backtests. Results go to reports/.
 backtest:
 	uv run python -m delay_ews.model.backtest
+
+# Compare calibration methods and work out when acting on a risky order pays.
+calibrate:
+	uv run python -m delay_ews.model.calibrate

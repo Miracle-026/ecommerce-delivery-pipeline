@@ -1,9 +1,15 @@
-"""Measure how well a list of risk scores ranks orders."""
+"""Measure how well risk scores rank orders, and whether the probabilities can be trusted."""
 
 import math
 
 import numpy as np
-from sklearn.metrics import average_precision_score, roc_auc_score
+import pandas as pd
+from sklearn.metrics import (
+    average_precision_score,
+    brier_score_loss,
+    log_loss,
+    roc_auc_score,
+)
 
 TOP_SHARE = 0.10  # "the riskiest 10%"
 
@@ -29,3 +35,21 @@ def ranking_metrics(is_late: np.ndarray, risk: np.ndarray) -> dict[str, float]:
         "top10_recall": is_late[top].sum() / is_late.sum(),
         "top10_lift": precision / late_rate,
     }
+
+
+def probability_metrics(is_late: np.ndarray, probability: np.ndarray) -> dict[str, float]:
+    """Lower is better for both scores. The Brier score is the mean squared error."""
+    return {
+        "brier": brier_score_loss(is_late, probability),
+        "log_loss": log_loss(is_late, probability),
+        "mean_predicted": np.mean(probability),
+        "actual": np.mean(is_late),
+    }
+
+
+def calibration_curve(is_late: np.ndarray, probability: np.ndarray, groups: int = 10):
+    """Sort orders into equal groups by risk, and compare predicted with actual in each."""
+    table = pd.DataFrame({"predicted": probability, "actual": np.asarray(is_late)})
+    order = table["predicted"].rank(method="first")
+    group = pd.qcut(order, groups, labels=range(1, groups + 1)).rename("group")
+    return table.groupby(group, observed=True).mean()

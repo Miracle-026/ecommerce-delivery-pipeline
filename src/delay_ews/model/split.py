@@ -25,6 +25,12 @@ class Period:
         old_enough = orders["purchased_at"] >= TRAINING_START
         return orders[old_enough & (orders["delivered_at"] < self.cutoff)]
 
+    def split_for_calibration(self, orders: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """Split the training rows: older ones to fit, the last two months to calibrate."""
+        train = self.training_rows(orders)
+        recent = train["delivered_at"] >= self.cutoff - pd.DateOffset(months=2)
+        return train[~recent], train[recent]
+
     def scoring_rows(self, orders: pd.DataFrame) -> pd.DataFrame:
         bought = orders["purchased_at"]
         return orders[(bought >= self.cutoff) & (bought < self.end)]
