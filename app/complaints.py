@@ -105,6 +105,7 @@ figure = go.Figure(
         hovertemplate="%{y}: %{x:,} reviews<extra></extra>",
     )
 )
+figure.update_xaxes(range=[0, 1.2 * bars["reviews"].max()])  # room for the numbers
 show(figure, height=80 + 44 * len(bars), percent_axis="", left=170)
 if "late" in complaints.index and complaints.at["late", "delivered"]:
     late = complaints.loc["late"]
