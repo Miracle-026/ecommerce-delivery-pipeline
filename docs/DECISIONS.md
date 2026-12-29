@@ -164,6 +164,18 @@
   day is then repaired by the next run, as in the replay.
 - **`scored_as_of` stores the simulated date.** It shows when a score was made after the fact,
   for example when several days were loaded in one jump.
+- **The overview groups orders by delivery date.** Of last week's purchases only the fast ones
+  have arrived, so grouping by purchase date would always make the newest weeks look best.
+- **Expected late orders = a group's deliveries x the overall late rate.** A route or seller ranks
+  by how far it is above that. The method does not adjust for distance.
+- **The app answers with SQL on the marts, cached for ten minutes.** No extra summary tables are
+  needed at this size. An error is never cached, so the app recovers with the database.
+- **A new database connection for each uncached query.** Neon closes idle connections, and a stored
+  one would then fail.
+- **Database errors are shown as one plain message.** The full text goes to the log only, because it
+  can name the server.
+- **Streamlit and Plotly are normal dependencies.** Community Cloud reads the one `uv.lock`. The
+  daily job installs them too and does not use them, which costs it a few seconds.
 
 ## Differences from the PRD's figures
 

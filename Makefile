@@ -1,4 +1,4 @@
-.PHONY: lint format test test-integration db-up db-down download tables load replay transform score daily freshness \
+.PHONY: lint format test test-integration db-up db-down download tables load replay transform score daily app freshness \
 	history backtest calibrate train final-test charts
 
 lint:
@@ -46,6 +46,10 @@ score:
 
 # Everything the scheduled job does, on the database in DATABASE_URL: make daily DAYS=7
 daily: tables replay transform score
+
+# Open the app at http://localhost:8501
+app:
+	uv run streamlit run app/streamlit_app.py
 
 # Check that the last successful replay is recent.
 freshness:
