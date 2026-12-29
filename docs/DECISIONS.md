@@ -38,8 +38,9 @@
   dbt then always use the same database.
 - **Staging models are views, one per raw table.** They only rename and clean, so they
   take no space on Neon and are never out of date.
-- **Marts are tables, rebuilt in full each run.** It takes about 4 seconds for all 99,441
-  orders. Updating only new rows would be faster at a larger scale, but harder to keep right.
+- **Marts are tables, rebuilt in full each run.** All 99,441 orders take about 10 seconds,
+  tests included. Updating only new rows would be faster at a larger scale, but harder to
+  keep right.
 - **`fct_orders` has one row per order, including the 775 with no items.** They are real
   orders, so the dashboard counts them. The model does not score them.
 - **For an order with several sellers, the most expensive item decides the seller**, product
