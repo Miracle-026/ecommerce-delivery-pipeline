@@ -46,7 +46,7 @@ def logistic_regression(numbers: list[str] = NUMBERS, **settings) -> Pipeline:
         (make_pipeline(SimpleImputer(strategy="median"), log, StandardScaler()), skewed),
         (make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), other),
         # Subtracting the mean changes no prediction. It makes every input 0 for an average
-        # order, which makes the weights easier to explain.
+        # order, which explain.py relies on.
         (make_pipeline(one_hot(), StandardScaler(with_std=False)), CATEGORIES),
     )
     return make_pipeline(prepare, LogisticRegression(max_iter=2000, **settings))

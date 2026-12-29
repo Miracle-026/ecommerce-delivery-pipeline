@@ -40,5 +40,6 @@ dev = [
     "mlflow>=3.19.0",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
+    "shap>=0.54.1",
     "xgboost-cpu>=3.5.0",
 ]
