@@ -33,6 +33,15 @@
 - **The schedule is off until the variable `REPLAY_ENABLED` is `true`**, so merging the
   workflow does not start writing to Neon.
 
+## Warehouse
+- **dbt gets its connection from `DATABASE_URL`**, through `delay_ews.warehouse`. Python and
+  dbt then always use the same database.
+- **Staging models are views, one per raw table.** They only rename and clean, so they
+  take no space on Neon and are never out of date.
+- **No dbt packages.** The one extra test we need, a key made of two columns, is six lines.
+- **Two category names were translated by hand**, because Olist's list leaves them out.
+- **A product weight of 0 g is treated as missing.** Four products have it.
+
 ## Differences from the PRD's figures
 
 | Check | PRD | Official files | Cause |

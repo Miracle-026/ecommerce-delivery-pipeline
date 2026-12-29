@@ -1,4 +1,4 @@
-.PHONY: lint format test test-integration db-up db-down download tables load replay
+.PHONY: lint format test test-integration db-up db-down download tables load replay transform
 
 lint:
 	uv run ruff check .
@@ -34,3 +34,7 @@ load: download tables
 DAYS ?= 1
 replay:
 	uv run python -m delay_ews.ingest.replay --days $(DAYS)
+
+# Build every dbt model, then test it. Run it after load or replay.
+transform:
+	uv run python -m delay_ews.warehouse build
