@@ -9,3 +9,15 @@ sources:
       - name: products
       - name: geolocation
       - name: order_reviews
+
+  - name: ops
+    description: Records about the pipeline itself.
+    tables:
+      - name: pipeline_runs
+        # `make freshness` warns after a missed day and fails after two.
+        config:
+          loaded_at_field: finished_at
+          freshness:
+            warn_after: {count: 26, period: hour}
+            error_after: {count: 50, period: hour}
+            filter: status = 'success' # a failed run does not make the data fresh

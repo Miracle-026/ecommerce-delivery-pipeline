@@ -38,8 +38,9 @@
   dbt then always use the same database.
 - **Staging models are views, one per raw table.** They only rename and clean, so they
   take no space on Neon and are never out of date.
-- **Marts are tables, rebuilt in full each run.** It takes about 4 seconds for all 99,441
-  orders. Updating only new rows would be faster at a larger scale, but harder to keep right.
+- **Marts are tables, rebuilt in full each run.** All 99,441 orders take about 10 seconds,
+  tests included. Updating only new rows would be faster at a larger scale, but harder to
+  keep right.
 - **`fct_orders` has one row per order, including the 775 with no items.** They are real
   orders, so the dashboard counts them. The model does not score them.
 - **For an order with several sellers, the most expensive item decides the seller**, product
@@ -50,6 +51,11 @@
   delivered and then canceled. Their `outcome_known_at` is empty, so training skips them.
 - **Impossible event times give a warning, not a failure.** They are errors in the source
   (166 orders and 23 orders) that we cannot fix.
+- **`make freshness` warns 26 hours after the last successful run and fails after 50.** That
+  is one missed daily run, then two. The daily job does not run it, because it would check
+  itself just after succeeding. The app will show the last run in Phase 4.
+- **The daily job runs dbt after the replay, in its own step.** If dbt fails, the new raw
+  rows stay saved and the next run builds from them.
 - **No dbt packages.** The one extra test we need, a key made of two columns, is six lines.
 - **Two category names were translated by hand**, because Olist's list leaves them out.
 - **A product weight of 0 g is treated as missing.** Four products have it.
