@@ -115,6 +115,21 @@
 - **MLflow keeps its history in `mlflow.db` on the laptop.** The results that matter are also
   written to `reports/`, which is in Git. MLflow and XGBoost are development tools only, so
   the daily job does not install them.
+- **Calibrate on the last two months, then refit on everything.** An older model is scored on
+  the last two months to learn an S-shaped correction, as the PRD asks. The model is then fitted
+  again on all training rows and keeps that correction. The refit is our addition. Without it
+  the model never learns from its newest data, and the mean PR-AUC falls from 0.197 to 0.173.
+- **This method was chosen by the same rule: better on average and in two of three periods.** Its
+  mean Brier score is 0.0856, against 0.0870 with no correction and 0.0865 for the sigmoid and
+  isotonic versions without a refit. It was worse in April-May 2018.
+- **The probabilities are still only rough.** The model predicted 4% late when 10% were (Nov-Dec
+  2017), and 14% when 5.5% were (Apr-May 2018). A correction learned from the last two months is
+  wrong as soon as the late rate moves. The ranking is more reliable than the percentage.
+- **The model choice does not depend on the calibration choice.** Logistic regression beats
+  XGBoost on PR-AUC in two of three periods with the refit, and in all three without it. XGBoost
+  has a slightly better mean Brier score (0.0853), but the PRD decides G2 on PR-AUC.
+- **An order is flagged above 13.3%**, where a cheap early message breaks even: 0.5 / (15% x 25).
+  The threshold comes from the assumed costs. It was not tuned on results.
 
 ## Differences from the PRD's figures
 

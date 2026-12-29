@@ -56,3 +56,21 @@ def xgboost(numbers: list[str] = NUMBERS, **settings) -> Pipeline:
     # Trees need no logs or scaling, and they send missing values down their own branch.
     prepare = make_column_transformer(("passthrough", numbers), (one_hot(), CATEGORIES))
     return make_pipeline(prepare, XGBClassifier(random_state=0, **settings))
+
+
+def chosen_logistic() -> Pipeline:
+    """The best logistic regression from the backtests. This is the model that ships."""
+    return logistic_regression(numbers=[*NUMBERS, "seller_open_orders"], alpha=100)
+
+
+def chosen_xgboost() -> Pipeline:
+    """The best XGBoost from the backtests, kept for comparison."""
+    return xgboost(
+        numbers=[*NUMBERS, "state_late_30d"],
+        max_depth=3,
+        min_child_weight=50,
+        n_estimators=150,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+    )
