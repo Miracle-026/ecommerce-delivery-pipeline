@@ -28,8 +28,11 @@ class Action:
 
     def net_value(self, is_late: np.ndarray, flagged: np.ndarray, late_cost: float) -> float:
         """What acting on the flagged orders would have saved, minus what it cost."""
-        caught = np.sum(np.asarray(is_late)[flagged])
-        return self.effectiveness * late_cost * caught - self.cost * np.sum(flagged)
+        return self.value(np.sum(np.asarray(is_late)[flagged]), np.sum(flagged), late_cost)
+
+    def value(self, caught: int, flagged: int, late_cost: float) -> float:
+        """The same, from two counts: late orders among the flagged, and all flagged orders."""
+        return self.effectiveness * late_cost * caught - self.cost * flagged
 
 
 MESSAGE = Action("message the customer early", cost=0.5, effectiveness=0.15)

@@ -183,6 +183,12 @@
   saved model already has to be loaded for the what-if form.
 - **The what-if form works out "same state" and freight / price itself**, so nobody can enter an
   impossible order.
+- **The cost page always shows every period side by side**, not one at a time. Acting paid in one
+  backtest and lost money in others, and a period menu would make it easy to miss that.
+- **`reports/backtest_scores.csv` counts orders by score.** The page can then try any costs without
+  fitting models. A test checks that it repeats the published break-even table.
+- **The final test appears as one saved result, not as a slider.** Trying many thresholds on it
+  would be tuning on it.
 
 ## Differences from the PRD's figures
 

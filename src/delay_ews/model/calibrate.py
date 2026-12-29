@@ -72,12 +72,23 @@ def break_even_table(is_late, probability) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def count_by_score(is_late, probability) -> pd.DataFrame:
+    """How many orders got each score, and how many of them were late.
+
+    The app's cost page needs only this to try any threshold, and it is a far smaller file
+    than one row per order.
+    """
+    table = pd.DataFrame({"probability": np.round(probability, 4), "late": is_late})
+    counts = table.groupby("probability")["late"].agg(orders="size", late="sum")
+    return counts.reset_index()
+
+
 def main() -> None:
     with connect() as conn:
         require_all_outcomes(conn)
         orders = load_orders(conn)
 
-    methods, curves, money = [], [], []
+    methods, curves, money, scores = [], [], [], []
     for period in BACKTESTS:
         scored = period.scoring_rows(orders)
         is_late = scored["is_late"].to_numpy()
@@ -98,12 +109,15 @@ def main() -> None:
                     if method == CHOSEN:
                         table = break_even_table(is_late, probability)
                         money.append(table.assign(period=period.name))
+                        counts = count_by_score(is_late, probability)
+                        scores.append(counts.assign(period=period.name))
 
     REPORTS_DIR.mkdir(exist_ok=True)
     for name, rows in {
         "calibration": pd.DataFrame(methods),
         "calibration_curve": pd.concat(curves),
         "break_even": pd.concat(money),
+        "backtest_scores": pd.concat(scores),
     }.items():
         rows.round(4).to_csv(REPORTS_DIR / f"{name}.csv", index=False)
 
