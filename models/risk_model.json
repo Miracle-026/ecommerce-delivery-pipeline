@@ -1,0 +1,29 @@
+{
+  "version": "logistic-2018-06-01",
+  "trained_on_purchases_from": "2017-01-01",
+  "delivered_before": "2018-06-01",
+  "training_orders": 75162,
+  "training_late_rate": 0.0714,
+  "flag_threshold": 0.1333,
+  "features": [
+    "customer_state",
+    "distance_km",
+    "freight_ratio",
+    "item_count",
+    "product_category",
+    "promised_days",
+    "purchase_hour",
+    "purchase_weekday",
+    "same_state",
+    "seller_count",
+    "seller_open_orders",
+    "seller_prior_late_rate",
+    "seller_prior_orders",
+    "seller_state",
+    "total_freight",
+    "total_price",
+    "total_volume_cm3",
+    "total_weight_g"
+  ],
+  "scikit_learn": "1.10.0"
+}

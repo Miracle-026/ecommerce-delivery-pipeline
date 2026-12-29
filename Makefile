@@ -1,5 +1,5 @@
 .PHONY: lint format test test-integration db-up db-down download tables load replay transform freshness \
-	history backtest calibrate
+	history backtest calibrate train
 
 lint:
 	uv run ruff check .
@@ -56,3 +56,7 @@ backtest:
 # Compare calibration methods and work out when acting on a risky order pays.
 calibrate:
 	uv run python -m delay_ews.model.calibrate
+
+# Fit the chosen model on every order delivered before 1 June 2018 and save it in models/.
+train:
+	uv run python -m delay_ews.model.train

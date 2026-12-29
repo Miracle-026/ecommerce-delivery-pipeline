@@ -130,6 +130,12 @@
   has a slightly better mean Brier score (0.0853), but the PRD decides G2 on PR-AUC.
 - **An order is flagged above 13.3%**, where a cheap early message breaks even: 0.5 / (15% x 25).
   The threshold comes from the assumed costs. It was not tuned on results.
+- **The correction is built into the model's weights.** It is slope x score + shift, and the
+  score is a weighted sum, so both fit in one plain pipeline. A test checks that this gives the
+  same probabilities as the two separate steps used in the backtests.
+- **SHAP values use the exact formula for a linear model**, weight x (input - average input). A
+  test compares them with the SHAP library. The app then needs no extra package.
+- **The saved model is committed.** It is 12 KB, and the daily job needs it.
 
 ## Differences from the PRD's figures
 
