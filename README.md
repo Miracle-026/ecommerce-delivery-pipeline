@@ -4,6 +4,9 @@ Online shops usually learn that a parcel is late after it is late. This project 
 the risk of late delivery at the moment of purchase, so a team can look at the riskiest ones first. It
 replays 99,441 real orders from Olist, a Brazilian marketplace, one day at a time.
 
+**[Open the live app](https://ecommerce-delivery-pipeline-2rejbnpahgge8gmtqv3ut4.streamlit.app/)**. It is on free hosting and sleeps when nobody uses it, so it can take a
+minute to wake up.
+
 **The result: it ranks orders well, but its percentages should not be used to spend money.** These are from
 a final test on 18,603 orders, run once after every choice was fixed:
 
