@@ -9,3 +9,20 @@ seeds:
         data_tests: [unique, not_null]
       - name: category_english
         data_tests: [unique, not_null]
+
+  - name: review_labels
+    description: >
+      The topic of each low-rated review, from the classifier chosen in reports/REVIEW_RESULTS.md.
+      Written by `make review-topics`. It covers all dates, so use marts.fct_reviews, which holds
+      only the reviews that the replay has reached.
+    config:
+      column_types: {review_id: text, topic: text} # dbt cannot guess types from an empty file
+    columns:
+      - name: review_id
+        data_tests: [unique, not_null]
+      - name: topic
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [late, damaged, wrong_item, not_as_described, service, praise, other]

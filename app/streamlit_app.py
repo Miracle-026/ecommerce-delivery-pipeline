@@ -16,15 +16,18 @@ sys.path.append(str(Path(__file__).parents[1] / "src"))
 
 st.set_page_config(page_title="Delivery delay early warning", page_icon="📦", layout="wide")
 
-page = st.navigation(
-    [
-        st.Page("overview.py", title="Overview", icon="📊", default=True),
-        st.Page("risk.py", title="Risk", icon="⚠️"),
-        st.Page("costs.py", title="Costs", icon="💰"),
-        st.Page("monitoring.py", title="Monitoring", icon="🩺"),
-    ],
-    position="top",
-)
+from delay_ews.reviews import topics  # noqa: E402  (needs the line above)
+
+pages = [
+    st.Page("overview.py", title="Overview", icon="📊", default=True),
+    st.Page("risk.py", title="Risk", icon="⚠️"),
+    st.Page("costs.py", title="Costs", icon="💰"),
+    st.Page("monitoring.py", title="Monitoring", icon="🩺"),
+]
+# Hidden until reviews have been sorted, so visitors never see an empty page.
+if topics.has_topics():
+    pages.insert(3, st.Page("complaints.py", title="Complaints", icon="💬"))
+page = st.navigation(pages, position="top")
 
 # Every page reads the database, so problems are caught here, once. The real error goes to
 # the log and not to the screen, because it can contain the database's address.

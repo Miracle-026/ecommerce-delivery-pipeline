@@ -218,6 +218,16 @@
   edited prompt never reuses old answers. Rejected answers count towards the cost.
 - **CI repeats the published scores from saved predictions**, so it needs no key and costs nothing.
 
+## Reviews: in the app
+- **The topics are a dbt seed, a CSV in Git, not something the daily job works out.** The reviews are all
+  from the past, so they need sorting once. The job then needs no key and cannot fail because of Google.
+- **`fct_reviews` holds only reviews the replay has reached**, because it starts from `raw`. The seed covers
+  all dates and is never shown directly.
+- **Only reviews with 1 to 3 stars are sorted.** Happier ones are nearly all praise and would more than
+  double the requests. A complaint inside a 4-star review is therefore missed.
+- **Expected complaints = a group's reviews x the overall complaint rate**, the same idea as the overview.
+- **The page stays hidden until the seed has rows**, so merging the code changes nothing for visitors.
+
 ## Release
 - **`make demo` runs everything in Docker.** A stranger needs no Python or uv. Python work still uses
   `make db-up` and `uv run`, which is faster when code changes often.
