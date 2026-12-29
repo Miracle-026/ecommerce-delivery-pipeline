@@ -1,7 +1,10 @@
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 from dotenv import load_dotenv
+
+MODEL_DIR = Path(__file__).parents[2] / "models"
 
 
 @dataclass(frozen=True)

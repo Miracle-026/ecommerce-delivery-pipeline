@@ -8,11 +8,11 @@ import pandas as pd
 import psycopg
 from sklearn.pipeline import Pipeline
 
+from delay_ews.config import MODEL_DIR
 from delay_ews.db import connect
 from delay_ews.ingest.replay import current_date
 from delay_ews.model.costs import FLAG_THRESHOLD
 from delay_ews.model.data import to_model_input
-from delay_ews.model.train import MODEL_DIR
 
 logger = logging.getLogger(__name__)
 

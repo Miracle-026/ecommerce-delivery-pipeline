@@ -1,5 +1,7 @@
 """Daily scoring against a real Postgres, using invented orders and a small model."""
 
+import subprocess
+import sys
 from datetime import date
 
 import pytest
@@ -11,8 +13,6 @@ from delay_ews.model.costs import FLAG_THRESHOLD
 from delay_ews.model.split import BACKTESTS
 from delay_ews.model.train import fit_shipped_model
 from delay_ews.warehouse import run_dbt
-
-pytestmark = pytest.mark.integration
 
 ABOUT = {"version": "test-1", "delivered_before": "2018-06-01"}
 
@@ -29,6 +29,16 @@ def saved(conn):
     ).fetchall()
 
 
+def test_scoring_does_not_need_the_development_packages():
+    """The daily job installs neither XGBoost nor MLflow, so importing them would break it."""
+    code = (
+        "import sys, delay_ews.model.score, delay_ews.model.explain; "
+        "sys.exit(bool({'xgboost', 'mlflow', 'shap'} & set(sys.modules)))"
+    )
+    assert subprocess.run([sys.executable, "-c", code]).returncode == 0
+
+
+@pytest.mark.integration
 def test_new_orders_are_scored_once(database, data_dir, model):
     replay(as_of=date(2018, 6, 1), data_dir=data_dir)
     assert run_dbt("build") == 0
@@ -51,6 +61,7 @@ def test_new_orders_are_scored_once(database, data_dir, model):
     assert [row[1] for row in saved(database)] == ["test-1", "test-2"]
 
 
+@pytest.mark.integration
 def test_the_saved_model_can_score(database, data_dir):
     replay(as_of=date(2018, 6, 1), data_dir=data_dir)
     assert run_dbt("build") == 0
