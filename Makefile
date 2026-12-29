@@ -1,4 +1,5 @@
-.PHONY: lint format test test-integration db-up db-down download tables load replay transform freshness
+.PHONY: lint format test test-integration db-up db-down download tables load replay transform freshness \
+	history backtest
 
 lint:
 	uv run ruff check .
@@ -42,3 +43,12 @@ transform:
 # Check that the last successful replay is recent.
 freshness:
 	uv run python -m delay_ews.warehouse source freshness
+
+# Everything below needs a LOCAL database holding the whole history, not Neon.
+history: download tables
+	uv run python -m delay_ews.ingest.replay --as-of 2018-10-31
+	$(MAKE) transform
+
+# Compare the models on the three backtests. Results go to reports/.
+backtest:
+	uv run python -m delay_ews.model.backtest
