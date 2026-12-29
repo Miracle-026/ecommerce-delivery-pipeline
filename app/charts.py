@@ -7,11 +7,11 @@ BLUE, ORANGE = "#257de0", "#f47230"
 INK, GREY, GRID = "#191919", "#666666", "#e7e7e7"
 
 
-def show(figure: go.Figure, height: int = 340, percent_axis: str = "y") -> None:
+def show(figure: go.Figure, height: int = 340, percent_axis: str = "y", left: int = 48) -> None:
     """Apply the shared style and draw the chart. percent_axis is "x", "y", "xy" or ""."""
     figure.update_layout(
         height=height,
-        margin={"l": 48, "r": 8, "t": 28, "b": 40},
+        margin={"l": left, "r": 8, "t": 28, "b": 40},
         plot_bgcolor="white",
         font={"color": GREY},
         hoverlabel={"bgcolor": "white", "font": {"color": INK}},

@@ -176,6 +176,13 @@
   can name the server.
 - **Streamlit and Plotly are normal dependencies.** Community Cloud reads the one `uv.lock`. The
   daily job installs them too and does not use them, which costs it a few seconds.
+- **The risk page asks how many orders the team can check**, starting at the riskiest 10%. The
+  ranking held up in every test and the percentages did not, so the 13.3% line is shown only as a
+  count. A warning with the final test's figures stays at the top.
+- **Explanations are calculated in the app, not stored.** The formula takes milliseconds, and the
+  saved model already has to be loaded for the what-if form.
+- **The what-if form works out "same state" and freight / price itself**, so nobody can enter an
+  impossible order.
 
 ## Differences from the PRD's figures
 
