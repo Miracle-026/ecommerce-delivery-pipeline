@@ -1,0 +1,15 @@
+# delay_ews.warehouse sets these variables from DATABASE_URL, so there is one place to
+# choose the database. dbt hides any value whose name starts with DBT_ENV_SECRET.
+delay_ews:
+  target: main
+  outputs:
+    main:
+      type: postgres
+      host: "{{ env_var('DBT_HOST') }}"
+      port: "{{ env_var('DBT_PORT') | int }}"
+      user: "{{ env_var('DBT_USER') }}"
+      password: "{{ env_var('DBT_ENV_SECRET_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_DBNAME') }}"
+      sslmode: "{{ env_var('DBT_SSLMODE') }}"
+      schema: staging # only a default: dbt_project.yml gives every model its schema
+      threads: 4

@@ -1,0 +1,11 @@
+sources:
+  - name: raw
+    description: Olist rows as loaded by the daily replay.
+    tables:
+      - name: orders
+      - name: order_items
+      - name: customers
+      - name: sellers
+      - name: products
+      - name: geolocation
+      - name: order_reviews

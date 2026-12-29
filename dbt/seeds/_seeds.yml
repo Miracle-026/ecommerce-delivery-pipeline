@@ -1,0 +1,11 @@
+seeds:
+  - name: product_category_names
+    description: >
+      English category names. 71 rows come from Olist (CC BY-NC-SA 4.0). The file has no
+      translation for pc_gamer and portateis_cozinha_e_preparadores_de_alimentos, so those
+      two were added by hand.
+    columns:
+      - name: category_portuguese
+        data_tests: [unique, not_null]
+      - name: category_english
+        data_tests: [unique, not_null]
