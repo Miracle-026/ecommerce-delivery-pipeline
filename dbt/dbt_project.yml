@@ -12,6 +12,9 @@ models:
     staging:
       +schema: staging
       +materialized: view # always shows the latest raw rows, and stores nothing
+    intermediate:
+      +schema: staging
+      +materialized: view
     marts:
       +schema: marts
       +materialized: table # rebuilt in full each run, so a rerun gives the same rows
