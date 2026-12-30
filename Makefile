@@ -81,6 +81,20 @@ calibrate:
 train:
 	uv run python -m delay_ews.model.train
 
+# Score the review classifiers on the development half of the hand labels. Run it again after every
+# change to the prompt. Needs labels/review_labels.csv, and GEMINI_API_KEY in .env.
+.PHONY: review-dev review-test review-agreement
+review-dev: download
+	uv run python -m delay_ews.reviews.evaluate dev
+
+# Score the locked half once, after the prompt is final. Writes reports/REVIEW_RESULTS.md.
+review-test: download
+	uv run python -m delay_ews.reviews.evaluate test
+
+# Compare your second round of labels, a week later, with the first.
+review-agreement:
+	uv run python -m delay_ews.reviews.evaluate agreement
+
 # Score June to August 2018. This ran once and refuses to run again.
 final-test:
 	uv run python -m delay_ews.model.final_test

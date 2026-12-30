@@ -198,6 +198,26 @@
 - **Monitoring never feeds back into the model.** June to August 2018 is also the final test period.
 - **The run history on the page leaves out error texts**, because the app is public.
 
+## Reviews: classifiers
+- **The rule for choosing was fixed before any label existed.** The LLM is used only if its macro-F1 on
+  the development half is at least 0.05 higher. It needs a key, a provider and tokens, so a tie goes to
+  the simple classifier. The locked half is scored once and only reports.
+- **Macro-F1, not accuracy.** It counts every label equally, so doing well on praise cannot hide failing
+  on a rare complaint.
+- **Every score has a 95% range.** With about 200 reviews, a small gap between two classifiers can be luck.
+- **The simple classifier is word and letter groups with logistic regression, and is not tuned.** On the
+  development half each review is labelled by a model that did not see it. The LLM's development score is
+  a little flattering, because the prompt can be changed after reading its mistakes there.
+- **`gemini-3.5-flash-lite`, called with plain HTTPS.** It is Google's small, cheap model with a free tier.
+  One short function is easier to explain and replace than a package.
+- **25 reviews per request.** Google does not publish the free daily limit, and limits count requests.
+  One bad answer costs a retry of 25.
+- **An answer must label every review exactly once with a known label**, or it is asked again, three times
+  at most. The API is asked for this shape, and the code still checks it.
+- **Each answer is saved with the model and a fingerprint of the prompt.** A stopped run continues, and an
+  edited prompt never reuses old answers. Rejected answers count towards the cost.
+- **CI repeats the published scores from saved predictions**, so it needs no key and costs nothing.
+
 ## Release
 - **`make demo` runs everything in Docker.** A stranger needs no Python or uv. Python work still uses
   `make db-up` and `uv run`, which is faster when code changes often.
