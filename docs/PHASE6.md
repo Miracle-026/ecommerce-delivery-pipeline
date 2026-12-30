@@ -1,6 +1,6 @@
 # Version 2: what is done and what is left
 
-Last updated: 29 December 2026, 22:20 UTC.
+Last updated: 30 December 2026, 14:35 UTC.
 
 **To continue, paste this whole file into a new Claude chat and say which step you are on.** It is written
 for a chat that cannot see the repository, so also paste the file or error you are asking about. Never
@@ -27,7 +27,7 @@ seller in the app. It is finished when the scores on a locked test set are publi
 
 | Piece | State |
 | --- | --- |
-| Guidelines, 400 chosen reviews, labelling page | Built, [PR #65](https://github.com/Miracle-026/ecommerce-delivery-pipeline/pull/65), **not merged** |
+| Guidelines, 400 chosen reviews, labelling page | Built, [PR #65](https://github.com/Miracle-026/ecommerce-delivery-pipeline/pull/65), merged |
 | Simple classifier, Gemini classifier, scoring | Built, [PR #66](https://github.com/Miracle-026/ecommerce-delivery-pipeline/pull/66), **not merged** |
 | Complaints page, and one command for the rest | Built, [PR #67](https://github.com/Miracle-026/ecommerce-delivery-pipeline/pull/67), **not merged** |
 | Your labels | Not started. Only you can do this |
@@ -43,13 +43,14 @@ Download `label_reviews.html` from the project thread to your laptop. It holds t
 and is **not on GitHub**, because the repository is public and the rule is to commit no Olist data. If it is
 lost, `make label-page` builds it again, in Portuguese only.
 
-### 2. Merge the three pull requests
-Merge #65, then #66, then #67. For each one:
+### 2. Merge the pull requests
+#65 is merged. Merge #66, then #67. For each one:
 
 1. Check that it says "into `main`". #66 and #67 change to `main` by themselves once the branch before them
    is **deleted**, so press **Delete branch** after every merge. If one does not change, press **Edit** beside
    its title and choose `main`.
-2. Wait for the `test` check, then **Squash and merge**.
+2. If it says the branch is out of date, press **Update branch**.
+3. Wait for the `test` check, about three minutes, then **Squash and merge**.
 
 Only #67 changes the daily job: from its next run, dbt also builds two tables in Neon, about 10 MB together.
 Visitors see no change, because the Complaints page stays hidden until step 7.
