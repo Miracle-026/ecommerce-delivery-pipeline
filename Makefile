@@ -99,6 +99,16 @@ review-agreement:
 final-test:
 	uv run python -m delay_ews.model.final_test
 
+# Everything that needs your labels, in order: check them, score both classifiers, score the locked
+# half once, then sort all low-rated reviews. If Gemini's daily limit stops it, run it again.
+# To change the prompt first, use the single steps instead: see docs/PHASE6.md.
+.PHONY: reviews review-topics
+reviews: review-check review-dev review-test review-topics
+
+# Sort every low-rated review with the chosen classifier, into dbt/seeds/review_labels.csv.
+review-topics: download
+	uv run python -m delay_ews.reviews.topics
+
 # Redraw the charts in EVALUATION.md from reports/.
 charts:
 	uv run python -m delay_ews.model.charts

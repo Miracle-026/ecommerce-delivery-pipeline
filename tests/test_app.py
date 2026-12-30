@@ -10,16 +10,23 @@ from streamlit.testing.v1 import AppTest
 
 from delay_ews.ingest.replay import replay
 from delay_ews.model import score
+from delay_ews.reviews import topics
 from delay_ews.warehouse import run_dbt
 
 APP = Path(__file__).parents[1] / "app" / "streamlit_app.py"
-PAGES = ["overview.py", "risk.py", "costs.py", "monitoring.py"]
+PAGES = ["overview.py", "risk.py", "costs.py", "monitoring.py", "complaints.py"]
 
 
 @pytest.fixture(autouse=True)
 def empty_cache():
     """Tests use different databases, so one must not see another's saved answers."""
     st.cache_data.clear()
+
+
+@pytest.fixture(autouse=True)
+def reviews_are_sorted(monkeypatch):
+    """Show the Complaints page, whether or not the real seed has rows yet."""
+    monkeypatch.setattr(topics, "has_topics", lambda: True)
 
 
 def open_page(name: str) -> AppTest:
@@ -119,3 +126,31 @@ def test_monitoring_waits_for_outcomes_and_hides_error_texts(scored_database):
     assert not app.exception
     assert list(app.dataframe[-1].value["status"]) == ["failed", "success"]
     assert "secret-host" not in str(app)
+
+
+@pytest.mark.integration
+def test_complaints_page_counts_topics_by_route(scored_database):
+    # The seed in Git may be empty, so sort the invented reviews here.
+    scored_database.execute("UPDATE marts.fct_reviews SET topic = NULL")
+    app = open_page("complaints.py")
+    assert not app.exception
+    assert "No sorted complaints" in app.info[0].value
+
+    scored_database.execute("UPDATE marts.fct_reviews SET topic = 'late' WHERE review_id = 'r2'")
+    st.cache_data.clear()
+    app = open_page("complaints.py")
+    assert not app.exception
+    shown = {metric.label: metric.value for metric in app.metric}
+    assert shown == {"Complaints": "1", "Most common": "Late or not received", "Its share": "100%"}
+    assert "100% of them came after" in app.caption[0].value
+    # Three reviews, one complaint. RJ to RJ has two of the reviews: 1 against 2 x 1/3 expected.
+    routes = app.dataframe[0].value
+    assert list(routes["name"]) == ["RJ to RJ"]
+    assert routes["above_expected"][0] == pytest.approx(1 / 3)
+
+
+@pytest.mark.integration
+def test_reviews_appear_only_once_the_replay_reaches_them(scored_database):
+    count = "SELECT count(*) FROM marts.fct_reviews"
+    # r1 covers two orders and r2 one, answered by 6 June.
+    assert scored_database.execute(count).fetchone()[0] == 3

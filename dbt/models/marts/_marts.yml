@@ -134,3 +134,16 @@ models:
         description: Late among delivered orders, the same definition as in EVALUATION.md.
       - name: overdue_orders
         description: Past the promised date and not delivered. They have no label yet.
+
+  - name: fct_reviews
+    description: One row per review and order. A review can cover several orders.
+    data_tests:
+      - unique_together:
+          arguments: {columns: [review_id, order_id]}
+    columns:
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('fct_orders'), field: order_id}
+      - name: topic
+        description: What a review with 1 to 3 stars is mainly about. Made by a classifier.

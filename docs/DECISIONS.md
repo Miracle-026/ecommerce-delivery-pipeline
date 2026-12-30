@@ -155,6 +155,16 @@
 - **Nothing was changed afterwards.** XGBoost did much worse than in the backtests (ROC-AUC 0.47).
   We have not looked into why, because that would mean scoring this period again.
 
+## Reviews: in the app
+- **The topics are a dbt seed, a CSV in Git, not something the daily job works out.** The reviews are all
+  from the past, so they need sorting once. The job then needs no key and cannot fail because of Google.
+- **`fct_reviews` holds only reviews the replay has reached**, because it starts from `raw`. The seed covers
+  all dates and is never shown directly.
+- **Only reviews with 1 to 3 stars are sorted.** Happier ones are nearly all praise and would more than
+  double the requests. A complaint inside a 4-star review is therefore missed.
+- **Expected complaints = a group's reviews x the overall complaint rate**, the same idea as the overview.
+- **The page stays hidden until the seed has rows**, so merging the code changes nothing for visitors.
+
 ## Scoring, app and monitoring
 - **An order is scored once per model version, and the score never changes.** Monitoring must
   compare outcomes with what the model said at the time. A new model version adds its own rows.
