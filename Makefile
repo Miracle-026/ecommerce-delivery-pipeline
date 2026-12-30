@@ -88,3 +88,18 @@ final-test:
 # Redraw the charts in EVALUATION.md from reports/.
 charts:
 	uv run python -m delay_ews.model.charts
+
+# Version 2: what customers complain about. None of this touches a database.
+.PHONY: review-sample label-page review-check
+
+# Choose the 400 reviews to label. This ran once: a new sample would throw the labels away.
+review-sample: download
+	uv run python -m delay_ews.reviews.sample
+
+# Build the page for labelling by hand, data/processed/label_reviews.html.
+label-page: download
+	uv run python -m delay_ews.reviews.label_page
+
+# Check labels/review_labels.csv, the file the page downloads.
+review-check: download
+	uv run python -m delay_ews.reviews.labels

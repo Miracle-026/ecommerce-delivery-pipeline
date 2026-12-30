@@ -208,6 +208,26 @@
 - **The app in Docker is open to this computer only** (`127.0.0.1`), not to the whole network.
 - **CI builds the image but does not run the demo**, because CI never downloads the real data.
 
+## Reviews: labels
+- **One label per review: the main complaint.** Several labels would say more, but take longer to give
+  and are harder to score. The rules for unclear reviews are in [LABELLING.md](LABELLING.md).
+- **400 reviews, drawn at random within each star rating, with low ratings drawn more often.** A plain
+  random sample would be about half praise, with only a few of each complaint. The cost: scores on this
+  sample describe this mix, not all reviews.
+- **Half are locked away before any label exists.** Every block of 20 has the same mix, so stopping at
+  300 is still balanced.
+- **The star rating is hidden from the author and from both classifiers.** All of them then judge the
+  same thing, the words.
+- **Git holds review ids and labels, never review text.** Anyone can join them to the public files.
+- **A labelling page instead of Label Studio.** It is one offline file with nothing to install, and it
+  works for one person and one question per review. Label Studio is worth it for a team.
+- **Claude translated the 400 reviews, not Argos Translate.** The PRD asks for a different tool from the
+  classifier, which is Gemini. Argos could not be downloaded where this was built. A translation cannot
+  be repeated exactly, so the Portuguese is always shown beside it.
+- **A known weakness: Claude also wrote the labelling rules and the first prompt after reading the
+  sample to translate it.** The locked reviews were therefore seen, though no label existed and none
+  was suggested. The prompt repeats the rules and quotes no review.
+
 ## Differences from the PRD's figures
 
 | Check | PRD | Official files | Cause |
